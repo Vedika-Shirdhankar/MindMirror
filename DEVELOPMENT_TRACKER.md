@@ -132,6 +132,7 @@ Branch `new-structure`. Plan: `docs/MindMirror-restructure-prompt.md`. Inventory
 | 1d | `fa6a268` | `/write/entries` Past Entries in the Timeline style: all sources from `MemoryIndex`, date + source filters in the URL, Load more. Moods only as the user recorded them (*You recorded*); no AI score/summary/themes; Markdown stripped. Write page shows the latest 4. Backend: `GET /api/memory/items?noAi=1` syncs the index without AI (embeddings left `missing` for the next normal sync). |
 | 1e | `e791a28` | Past Entries mood filter: DayFrame day rating (`?rating=1-5`) or Journal Studio mood word (`?mood=`), never both; matched on `signals.selfMood` only. |
 | 1f | `b151cc0` | Plain / Styled switch above `/write/journal`. Journal and Journal Studio pages unchanged. |
+| 2a | `9b89866` | `/insights?view=week|month|year`: Reflection Studio in an optional Insights mode — facts via `GET /api/memory/reflections?noAi=1` (no AI on load), AI reflection only on click (cached, cited, labelled). Hides the Journal mood-slider average (includes default 5s); Topics marked as including AI-tagged themes. Month → Letter from Mirror, Year → Life Report; Analytics / Patterns / Growth unchanged and linked. Sidebar Insights heading links here. |
 
 ## Route map (live)
 | Old | New |
@@ -143,16 +144,16 @@ Branch `new-structure`. Plan: `docs/MindMirror-restructure-prompt.md`. Inventory
 All other routes unchanged.
 
 ## Tests
-- Backend unit: 182 / 182 pass (11 new in `tests/unit/memory/memory.test.js`: no-AI listing, mood filter, other-user isolation). `auth.test.js` (integration) skipped — needs a live MongoDB.
+- Backend unit: 185 / 185 pass (14 new in `tests/unit/memory/memory.test.js`: no-AI listing, mood filter, no-AI reflection read, other-user isolation). `auth.test.js` (integration) skipped — needs a live MongoDB.
 - `vite build` passes (pre-existing large-chunk warning).
-- Headless browser checks (fake user + fake API, nothing sent to the backend): every old→new redirect, sidebar/mobile active state, Write page, Past Entries filters / Load more / moods / 390px width, Plain/Styled switch — all pass.
+- Headless browser checks (fake user + fake API, nothing sent to the backend): every old→new redirect, sidebar/mobile active state, Write page, Past Entries filters / Load more / moods / 390px width, Plain/Styled switch, Insights (no AI on load, tabs ↔ URL, labels, generate only on click, 390px) — all pass.
 
 ## Translations
-New keys `nav.section*`, `write.*`, `pastEntries.*` in all 10 locales; English text is a placeholder outside `en.json`.
+New keys `nav.section*`, `write.*`, `pastEntries.*`, `insights.*` in all 10 locales; English text is a placeholder outside `en.json`.
 
 ## Not done — needs the owner's decision (would move, hide, merge or remove existing features)
 - Sidebar down to 5 items, and the mobile bar down to Home + 5 sections (hides items from the menus).
-- Insights page (Week / Month / Year) and dropping Analytics / Patterns / Growth duplicates.
+- Dropping Analytics / Patterns / Growth duplicates (Insights page exists; the old pages are still in the sidebar). Weekly mood chart from Dashboard → Insights.
 - Companion tabs (Thought Ladder, Anchor Space, Mind Games moving under Companion).
 - Future Letters + Future Self recorder moving to Future You → Letters (out of Settings).
 - Memory tabs, Timeline under Memory.
