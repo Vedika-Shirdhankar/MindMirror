@@ -48,38 +48,50 @@ export default function Layout({ children, user }) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const navItems = [
-    { to: '/',                 icon: Home,          label: t('nav.dashboard'), tagline: t('nav.dashboardTagline') },
-    { to: '/companion',          icon: MessageCircle, label: t('nav.companion'), tagline: t('nav.companionTagline'), match: (loc) => loc.pathname === '/companion' },
-    { to: '/write/journal',      icon: BookOpen,      label: t('nav.journal'), tagline: t('nav.journalTagline'), match: (loc) => loc.pathname === '/write/journal' && !isStyled(loc) },
-    { to: '/write/journal?mode=styled', icon: PenSquare, label: 'Journal Studio', tagline: 'Creative journaling with stickers', match: (loc) => loc.pathname === '/write/journal' && isStyled(loc) },
-    { to: '/write/daily',        icon: NotebookPen,   label: 'DayFrame',       tagline: 'Handwritten daily journal' },
-    { to: '/future-you',         icon: Compass,       label: 'Future You',     tagline: "Stuck in the past? Park it and study", match: (loc) => loc.pathname.startsWith('/future-you') && loc.pathname !== '/future-you/letters' },
-    { to: '/memory',             icon: Brain,         label: 'Memory',         tagline: 'Talk to your past, chapters, graph', match: (loc) => loc.pathname === '/memory' && memoryTab(loc) !== 'timeline' },
-    { to: '/anchor',             icon: Anchor,        label: t('nav.anchor'), tagline: t('nav.anchorTagline'), match: (loc) => loc.pathname === '/anchor' || toolIs(loc, 'anchor') }, 
-    { to: '/life-report',        icon: Sparkles,      label: t('nav.lifeReport'), tagline: t('nav.lifeReportTagline') },
-    { to: '/letter-from-mirror', icon: Scroll,        label: t('nav.letterFromMirror'), tagline: t('nav.letterFromMirrorTagline') },
-    { to: '/write/record',       icon: Video,         label: t('nav.videos'), tagline: t('nav.videosTagline') },
-    { to: '/timeline',           icon: Clock,         label: t('nav.timeline'), tagline: t('nav.timelineTagline'), match: (loc) => loc.pathname === '/timeline' || (loc.pathname === '/memory' && memoryTab(loc) === 'timeline') },
-    { to: '/patterns',           icon: BarChart2,     label: t('nav.patterns'), tagline: t('nav.patternsTagline') },
-    { to: '/growth',             icon: TrendingUp,    label: t('nav.growth'), tagline: t('nav.growthTagline') },
-    { to: '/mind-games',         icon: Gamepad2,      label: t('nav.mindGames'), tagline: t('nav.mindGamesTagline'), match: (loc) => loc.pathname === '/mind-games' || loc.pathname === '/companion/games' },
-    { to: '/thought-ladder',     icon: Layers,        label: t('nav.thoughtLadder'), tagline: t('nav.thoughtLadderTagline'), match: (loc) => loc.pathname === '/thought-ladder' || toolIs(loc, 'thought-ladder') },
-    { to: '/letters',            icon: Mail,          label: t('nav.futureLetters'), tagline: t('nav.futureLettersTagline'), match: (loc) => loc.pathname === '/letters' || loc.pathname === '/future-you/letters' },
-    { to: '/analytics',          icon: PieChart,      label: t('nav.analytics'), tagline: t('nav.analyticsTagline') },
-  ]
+  // Sub-pages, each under one of the five sections. Old URLs (/timeline, /anchor, /letters …)
+  // redirect to the new ones in App.jsx.
+  const sub = {
+    companion:      { to: '/companion',                         icon: MessageCircle, label: t('nav.companion'), tagline: t('nav.companionTagline'), match: (loc) => loc.pathname === '/companion' },
+    journal:        { to: '/write/journal',                     icon: BookOpen,      label: t('nav.journal'), tagline: t('nav.journalTagline'), match: (loc) => loc.pathname === '/write/journal' && !isStyled(loc) },
+    journalStudio:  { to: '/write/journal?mode=styled',         icon: PenSquare,     label: 'Journal Studio', tagline: 'Creative journaling with stickers', match: (loc) => loc.pathname === '/write/journal' && isStyled(loc) },
+    dayframe:       { to: '/write/daily',                       icon: NotebookPen,   label: 'DayFrame',       tagline: 'Handwritten daily journal' },
+    videos:         { to: '/write/record',                      icon: Video,         label: t('nav.videos'), tagline: t('nav.videosTagline') },
+    pastEntries:    { to: '/write/entries',                     icon: Clock,         label: t('pastEntries.title') },
+    futureYou:      { to: '/future-you',                        icon: Compass,       label: 'Future You',     tagline: "Stuck in the past? Park it and study", match: (loc) => loc.pathname.startsWith('/future-you') && loc.pathname !== '/future-you/letters' },
+    letters:        { to: '/future-you/letters',                icon: Mail,          label: t('nav.futureLetters'), tagline: t('nav.futureLettersTagline') },
+    memory:         { to: '/memory',                            icon: Brain,         label: 'Memory',         tagline: 'Talk to your past, chapters, graph', match: (loc) => loc.pathname === '/memory' && memoryTab(loc) !== 'timeline' },
+    timeline:       { to: '/memory?tab=timeline',               icon: Clock,         label: t('nav.timeline'), tagline: t('nav.timelineTagline'), match: (loc) => loc.pathname === '/memory' && memoryTab(loc) === 'timeline' },
+    anchor:         { to: '/companion/tools?tool=anchor',       icon: Anchor,        label: t('nav.anchor'), tagline: t('nav.anchorTagline'), match: (loc) => toolIs(loc, 'anchor') },
+    thoughtLadder:  { to: '/companion/tools?tool=thought-ladder', icon: Layers,      label: t('nav.thoughtLadder'), tagline: t('nav.thoughtLadderTagline'), match: (loc) => toolIs(loc, 'thought-ladder') },
+    mindGames:      { to: '/companion/games',                   icon: Gamepad2,      label: t('nav.mindGames'), tagline: t('nav.mindGamesTagline') },
+    lifeReport:     { to: '/life-report',                       icon: Sparkles,      label: t('nav.lifeReport'), tagline: t('nav.lifeReportTagline') },
+    letterFromMirror: { to: '/letter-from-mirror',              icon: Scroll,        label: t('nav.letterFromMirror'), tagline: t('nav.letterFromMirrorTagline') },
+    patterns:       { to: '/patterns',                          icon: BarChart2,     label: t('nav.patterns'), tagline: t('nav.patternsTagline') },
+    growth:         { to: '/growth',                            icon: TrendingUp,    label: t('nav.growth'), tagline: t('nav.growthTagline') },
+    analytics:      { to: '/analytics',                         icon: PieChart,      label: t('nav.analytics'), tagline: t('nav.analyticsTagline') },
+  }
 
-  // Desktop sidebar only: the same 18 items, grouped under five section headings.
-  // The mobile bar below still uses navItems in its original order.
-  const byPath = Object.fromEntries(navItems.map(item => [item.to, item]))
-  const navGroups = [
-    { id: 'home',       heading: null,                         paths: ['/'] },
-    { id: 'write',      heading: t('nav.sectionWrite'),        headingTo: '/write', paths: ['/write/journal', '/write/journal?mode=styled', '/write/daily', '/write/record'] },
-    { id: 'companion',  heading: t('nav.sectionCompanion'),    paths: ['/companion', '/thought-ladder', '/anchor', '/mind-games'] },
-    { id: 'future-you', heading: t('nav.sectionFutureYou'),    paths: ['/future-you', '/letters'] },
-    { id: 'memory',     heading: t('nav.sectionMemory'),       paths: ['/memory', '/timeline'] },
-    { id: 'insights',   heading: t('nav.sectionInsights'),     headingTo: '/insights', paths: ['/analytics', '/patterns', '/growth', '/life-report', '/letter-from-mirror'] },
-  ].map(group => ({ ...group, items: group.paths.map(p => byPath[p]) }))
+  // The five sections. The sidebar and the mobile bar show only these (+ logo/Home, profile/Settings).
+  // The sub-pages of the section you are in are listed under it, so every page is 2 clicks away.
+  const INSIGHT_PATHS = ['/insights', '/analytics', '/patterns', '/growth', '/life-report', '/letter-from-mirror']
+  const sections = [
+    { id: 'write',      to: '/write',      icon: PenSquare,     label: t('nav.sectionWrite'),
+      match: (loc) => loc.pathname.startsWith('/write'),
+      items: [sub.journal, sub.journalStudio, sub.dayframe, sub.videos, sub.pastEntries] },
+    { id: 'companion',  to: '/companion',  icon: MessageCircle, label: t('nav.sectionCompanion'),
+      match: (loc) => isCompanionPath(loc.pathname),
+      items: [sub.companion, sub.thoughtLadder, sub.anchor, sub.mindGames] },
+    { id: 'future-you', to: '/future-you', icon: Compass,       label: t('nav.sectionFutureYou'),
+      match: (loc) => loc.pathname.startsWith('/future-you'),
+      items: [sub.futureYou, sub.letters] },
+    { id: 'memory',     to: '/memory',     icon: Brain,         label: t('nav.sectionMemory'),
+      match: (loc) => loc.pathname === '/memory',
+      items: [sub.memory, sub.timeline] },
+    { id: 'insights',   to: '/insights',   icon: BarChart2,     label: t('nav.sectionInsights'),
+      match: (loc) => INSIGHT_PATHS.includes(loc.pathname),
+      items: [sub.analytics, sub.patterns, sub.growth, sub.lifeReport, sub.letterFromMirror] },
+  ]
+  const currentSection = sections.find(s => s.match(location))
 
   const QUOTES = [
     "You are capable of amazing things.",
@@ -117,43 +129,52 @@ export default function Layout({ children, user }) {
           </div>
         </Link>
 
-        {/* Navigation list */}
+        {/* Navigation list: five sections; the current one shows its pages */}
         <nav className="flex flex-col gap-1 flex-1 overflow-y-auto pr-1" aria-label="Main">
-          {navGroups.map(({ id, heading, headingTo, items }) => (
-            <div key={id} role="group" aria-labelledby={heading ? `nav-heading-${id}` : undefined} className="flex flex-col gap-1">
-              {heading && (
-                <h2 id={`nav-heading-${id}`} className="px-3.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text/60">
-                  {headingTo ? (
-                    // Section overview link (Write and Insights so far).
-                    <NavLink to={headingTo} end className={({ isActive }) =>
-                      `inline-flex items-center min-h-[28px] rounded-lg hover:text-primary ${isActive ? 'text-primary' : ''}`}>
-                      {heading}
-                    </NavLink>
-                  ) : heading}
-                </h2>
-              )}
-          {items.map((item) => { const { to, icon: Icon, label, tagline } = item; return (
-            <NavItemLink
-              key={to}
-              item={item}
-              location={location}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 ${
-                  isActive
-                    ? 'font-semibold bg-primary/15 text-primary border border-primary/25 shadow-md shadow-primary/5'
-                    : 'text-text/70 hover:text-text hover:bg-primary/5'
-                }`
-              }
-            >
-              <Icon size={16} className="transition-transform duration-200 group-hover:scale-110 flex-shrink-0" />
-              <div className="min-w-0">
-                <div className="truncate leading-tight">{label}</div>
-                <div className="text-[10px] text-text/40 font-normal truncate mt-0.5">{tagline}</div>
+          {sections.map((section) => {
+            const { id, to, icon: Icon, label, items } = section
+            const inSection = currentSection?.id === id
+            const exact = location.pathname === to && !location.search
+            return (
+              <div key={id} className="flex flex-col gap-1">
+                <Link
+                  to={to}
+                  aria-current={exact ? 'page' : inSection ? 'true' : undefined}
+                  className={`group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 ${
+                    inSection
+                      ? 'font-semibold bg-primary/15 text-primary border border-primary/25 shadow-md shadow-primary/5'
+                      : 'text-text/70 hover:text-text hover:bg-primary/5'
+                  }`}
+                >
+                  <Icon size={16} className="transition-transform duration-200 group-hover:scale-110 flex-shrink-0" />
+                  <span className="truncate leading-tight">{label}</span>
+                </Link>
+                {inSection && (
+                  <ul className="flex flex-col gap-0.5 ml-5 pl-3 border-l border-primary/15 mb-1" aria-label={label}>
+                    {items.map((item) => { const { to: itemTo, icon: ItemIcon, label: itemLabel, tagline } = item; return (
+                      <li key={itemTo}>
+                        <NavItemLink
+                          item={item}
+                          location={location}
+                          className={({ isActive }) =>
+                            `group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-all duration-200 ${
+                              isActive ? 'font-semibold bg-primary/10 text-primary' : 'text-text/70 hover:text-text hover:bg-primary/5'
+                            }`
+                          }
+                        >
+                          <ItemIcon size={14} className="flex-shrink-0" />
+                          <div className="min-w-0">
+                            <div className="truncate leading-tight">{itemLabel}</div>
+                            {tagline && <div className="text-[10px] text-text/40 font-normal truncate mt-0.5">{tagline}</div>}
+                          </div>
+                        </NavItemLink>
+                      </li>
+                    )})}
+                  </ul>
+                )}
               </div>
-            </NavItemLink>
-          )})}
-            </div>
-          ))}
+            )
+          })}
         </nav>
 
         {/* Bottom Menu */}
@@ -234,6 +255,17 @@ export default function Layout({ children, user }) {
             </button>
           </div>
         </header>
+        {currentSection && (
+          // Mobile only: the pages of the current section, so each page is 2 taps away.
+          <nav className="mobile-subnav" aria-label={currentSection.label}>
+            {currentSection.items.map((item) => (
+              <NavItemLink key={item.to} item={item} location={location}
+                className={({ isActive }) => isActive ? 'mobile-subnav-link active' : 'mobile-subnav-link'}>
+                {item.label}
+              </NavItemLink>
+            ))}
+          </nav>
+        )}
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
@@ -250,12 +282,19 @@ export default function Layout({ children, user }) {
       <SearchPalette isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       <nav className="mobile-nav" aria-label="Mobile navigation">
-        {navItems.map((item) => { const { to, icon: Icon, label } = item; return (
-          <NavItemLink key={to} item={item} location={location} className={({ isActive }) => isActive ? 'mobile-nav-link active' : 'mobile-nav-link'}>
-            <Icon size={17} />
-            <span>{label}</span>
-          </NavItemLink>
-        )})}
+        <NavLink to="/" end className={({ isActive }) => isActive ? 'mobile-nav-link active' : 'mobile-nav-link'}>
+          <Home size={17} />
+          <span>{t('nav.dashboard')}</span>
+        </NavLink>
+        {sections.map(({ id, to, icon: Icon, label }) => {
+          const active = currentSection?.id === id
+          return (
+            <Link key={id} to={to} aria-current={location.pathname === to && !location.search ? 'page' : active ? 'true' : undefined} className={active ? 'mobile-nav-link active' : 'mobile-nav-link'}>
+              <Icon size={17} />
+              <span>{label}</span>
+            </Link>
+          )
+        })}
       </nav>
     </div>
   )

@@ -32,7 +32,7 @@ export default function PastEntries() {
     setStatus(pageNo === 1 ? 'loading' : 'more')
     return memoryApi.items({ noAi: 1, page: pageNo, limit: PAGE_SIZE, from, to, sourceType: source, rating, mood })
       .then((res) => {
-        setItems((prev) => (pageNo === 1 ? res.items : [...prev, ...res.items]))
+        setItems((prev) => (pageNo === 1 ? (res.items ?? []) : [...prev, ...(res.items ?? [])]))
         setTotal(res.total)
         setHasMore(res.hasMore)
         setPage(pageNo)

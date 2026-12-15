@@ -211,6 +211,52 @@ body {
   opacity: 1;
   color: var(--color-primary);
 }
+/* Mobile: pages of the current section, shown above the page (hidden on desktop,
+   where the sidebar lists them). */
+.mobile-subnav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-subnav {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding: 0 1rem 0.25rem;
+    scrollbar-width: none;
+  }
+  .mobile-subnav::-webkit-scrollbar {
+    display: none;
+  }
+  /* Home + 5 sections fit the bar without scrolling. */
+  .mobile-nav-link {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.mobile-subnav-link {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  text-decoration: none;
+}
+
+.mobile-subnav-link.active {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  font-weight: 600;
+}
+
 
 /* ============================================================
    MIND GAMES

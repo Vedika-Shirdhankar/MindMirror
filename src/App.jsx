@@ -2,12 +2,9 @@ import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-rou
 import Layout from './components/Layout.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Companion from './pages/Companion.jsx'
-import Timeline from './pages/Timeline.jsx'
 import Patterns from './pages/Patterns.jsx'
 import Growth from './pages/Growth.jsx'
 import Journal from './pages/Journal.jsx'
-import ThoughtLadder from './pages/ThoughtLadder.jsx'
-import FutureLetters from './pages/FutureLetters.jsx'
 import Settings from './pages/Settings.jsx'
 import Analytics from './pages/Analytics.jsx'
 import MindGames from './pages/MindGames.jsx'
@@ -19,7 +16,6 @@ import VideoReflections from './pages/VideoReflections.jsx'
 import LetterFromMirror from './pages/LetterFromMirror.jsx'
 import LifeReport from './pages/LifeReport.jsx'
 import Appearance from './pages/Appearance.jsx'
-import AnchorSpace from './pages/AnchorSpace.jsx'
 import Auth from './pages/Auth.jsx'
 import Onboarding from './pages/Onboarding.jsx'
 import JournalStudio from './pages/JournalStudio.jsx'
@@ -113,14 +109,15 @@ function ProtectedShell() {
         <Route path="/videos" element={<RedirectKeepQuery to="/write/record" />} />
         <Route path="/memory" element={<Memory />} />
         <Route path="/future-you/*" element={<FutureYou />} />
-        <Route path="/anchor" element={<AnchorSpace />} /> {/* <-- 2. ROUTE ADDED */}
-        <Route path="/timeline" element={<Timeline />} />
+        {/* Old URLs of pages that now live inside a section (shrunk menus). */}
+        <Route path="/anchor" element={<RedirectKeepQuery to="/companion/tools" add={{ tool: 'anchor' }} />} />
+        <Route path="/timeline" element={<RedirectKeepQuery to="/memory" add={{ tab: 'timeline' }} />} />
         <Route path="/patterns" element={<Patterns />} />
         <Route path="/growth" element={<Growth />} />
         <Route path="/analytics" element={<Analytics />} />
-        <Route path="/mind-games" element={<MindGames />} />
-        <Route path="/thought-ladder" element={<ThoughtLadder />} />
-        <Route path="/letters" element={<FutureLetters />} />
+        <Route path="/mind-games" element={<RedirectKeepQuery to="/companion/games" />} />
+        <Route path="/thought-ladder" element={<RedirectKeepQuery to="/companion/tools" add={{ tool: 'thought-ladder' }} />} />
+        <Route path="/letters" element={<RedirectKeepQuery to="/future-you/letters" />} />
         <Route path="/letter-from-mirror" element={<LetterFromMirror />} />
         <Route path="/life-report" element={<LifeReport />} />
         <Route path="/appearance" element={<Appearance />} />

@@ -149,10 +149,10 @@ export default function Dashboard() {
   const firstName = user?.name?.split(' ')[0]
 
   const shortcuts = [
-    { icon: Wind, label: 'Breathe & ground', desc: 'A guided moment to settle your body', color: '#EF9F27', to: '/mind-games?game=anxiety-monster' },
-    { icon: Flower2, label: 'Gratitude Garden', desc: 'Notice something good, however small', color: '#5DCAA5', to: '/mind-games?game=gratitude-garden' },
+    { icon: Wind, label: 'Breathe & ground', desc: 'A guided moment to settle your body', color: '#EF9F27', to: '/companion/games?game=anxiety-monster' },
+    { icon: Flower2, label: 'Gratitude Garden', desc: 'Notice something good, however small', color: '#5DCAA5', to: '/companion/games?game=gratitude-garden' },
     { icon: NotebookPen, label: 'Write a reflection', desc: 'Pour out whatever is on your mind', color: '#7F77DD', to: '/write/journal' },
-    { icon: Gamepad2, label: 'Mind Games', desc: 'Two-minute resets for a racing mind', color: '#D4537E', to: '/mind-games' },
+    { icon: Gamepad2, label: 'Mind Games', desc: 'Two-minute resets for a racing mind', color: '#D4537E', to: '/companion/games' },
   ]
 
   const [dismissOnboardingBanner, setDismissOnboardingBanner] = useState(
