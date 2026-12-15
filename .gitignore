@@ -28,5 +28,9 @@ ml/Mental_Health_Condition_Classification.csv
 __pycache__/
 *.pyc
 
+# Local runtime state
+*.log
+ml/.venv/
+
 # Prototype folder
 journal-studio-prototype/
