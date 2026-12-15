@@ -1,5 +1,6 @@
 {
   "translation": {
+    "write": {"title":"Write","subtitle":"Your daily page, free writing and recorded reflections, all in one place.","dailyLabel":"Daily Journal","dailyTitle":"Today's page","dailyBody":"Your DayFrame page: nine short prompts. Type, handwrite, or upload a photo of paper.","dailyLoading":"Checking today's page…","dailyNotStarted":"Not started today","dailyUnavailable":"Couldn't load today's progress","dailyProgress":"{{filled}} of {{total}} written","dailyOpen":"Open today's page","dailyContinue":"Continue today's page","counted":"Counted","journalLabel":"Journal","journalTitle":"Write freely","journalBody":"A blank page, any time, any length.","journalOpen":"Start writing","recordLabel":"Record","recordTitle":"Say it out loud","recordBody":"Video reflections with transcripts.","recordOpen":"Record a reflection"},
     "app": {
       "name": "মাইন্ডমিরর",
       "tagline": "আপনার নিরাপদ, শান্ত জায়গা",

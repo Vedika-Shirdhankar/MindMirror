@@ -24,6 +24,7 @@ import Auth from './pages/Auth.jsx'
 import Onboarding from './pages/Onboarding.jsx'
 import JournalStudio from './pages/JournalStudio.jsx'
 import DayFrame from './pages/DayFrame.jsx'
+import Write from './pages/Write.jsx'
 import Memory from './pages/Memory.jsx'
 import FutureYou from './pages/FutureYou.jsx'
 import { MemoryViewerProvider } from './memory/MemoryShared.jsx'
@@ -89,6 +90,7 @@ function ProtectedShell() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/companion" element={<Companion />} />
         {/* Write section (step 1b). Old URLs redirect, keeping ?query and #hash. */}
+        <Route path="/write" element={<Write />} />
         <Route path="/write/daily" element={<DayFrame />} />
         <Route path="/write/journal" element={<JournalRoute />} />
         <Route path="/write/record" element={<VideoReflections />} />

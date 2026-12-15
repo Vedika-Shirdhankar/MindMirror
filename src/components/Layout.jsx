@@ -65,7 +65,7 @@ export default function Layout({ children, user }) {
   const byPath = Object.fromEntries(navItems.map(item => [item.to, item]))
   const navGroups = [
     { id: 'home',       heading: null,                         paths: ['/'] },
-    { id: 'write',      heading: t('nav.sectionWrite'),        paths: ['/write/journal', '/write/journal?mode=styled', '/write/daily', '/write/record'] },
+    { id: 'write',      heading: t('nav.sectionWrite'),        headingTo: '/write', paths: ['/write/journal', '/write/journal?mode=styled', '/write/daily', '/write/record'] },
     { id: 'companion',  heading: t('nav.sectionCompanion'),    paths: ['/companion', '/thought-ladder', '/anchor', '/mind-games'] },
     { id: 'future-you', heading: t('nav.sectionFutureYou'),    paths: ['/future-you', '/letters'] },
     { id: 'memory',     heading: t('nav.sectionMemory'),       paths: ['/memory', '/timeline'] },
@@ -110,11 +110,17 @@ export default function Layout({ children, user }) {
 
         {/* Navigation list */}
         <nav className="flex flex-col gap-1 flex-1 overflow-y-auto pr-1" aria-label="Main">
-          {navGroups.map(({ id, heading, items }) => (
+          {navGroups.map(({ id, heading, headingTo, items }) => (
             <div key={id} role="group" aria-labelledby={heading ? `nav-heading-${id}` : undefined} className="flex flex-col gap-1">
               {heading && (
                 <h2 id={`nav-heading-${id}`} className="px-3.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text/60">
-                  {heading}
+                  {headingTo ? (
+                    // Section overview link (only Write has one so far).
+                    <NavLink to={headingTo} end className={({ isActive }) =>
+                      `inline-flex items-center min-h-[28px] rounded-lg hover:text-primary ${isActive ? 'text-primary' : ''}`}>
+                      {heading}
+                    </NavLink>
+                  ) : heading}
                 </h2>
               )}
           {items.map((item) => { const { to, icon: Icon, label, tagline } = item; const { isCurrent, ...aria } = activeProps(item, location); return (
