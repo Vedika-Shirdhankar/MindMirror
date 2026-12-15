@@ -27,6 +27,7 @@ import DayFrame from './pages/DayFrame.jsx'
 import Write from './pages/Write.jsx'
 import PastEntries from './pages/PastEntries.jsx'
 import JournalModeSwitch from './write/JournalModeSwitch.jsx'
+import Insights from './pages/Insights.jsx'
 import Memory from './pages/Memory.jsx'
 import FutureYou from './pages/FutureYou.jsx'
 import { MemoryViewerProvider } from './memory/MemoryShared.jsx'
@@ -102,6 +103,7 @@ function ProtectedShell() {
         <Route path="/write/journal" element={<JournalRoute />} />
         <Route path="/write/record" element={<VideoReflections />} />
         <Route path="/write/entries" element={<PastEntries />} />
+        <Route path="/insights" element={<Insights />} />
         <Route path="/dayframe" element={<RedirectKeepQuery to="/write/daily" />} />
         <Route path="/journal" element={<RedirectKeepQuery to="/write/journal" />} />
         <Route path="/journal-studio" element={<RedirectKeepQuery to="/write/journal" add={{ mode: 'styled' }} />} />

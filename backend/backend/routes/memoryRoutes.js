@@ -31,7 +31,8 @@ const schemas = {
     timezone: z.string().max(64).optional(),
     history: z.array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(4000) })).max(12).optional().default([]),
   }),
-  reflection: z.object({ period: z.enum(['day', 'week', 'month', 'year']).default('week'), date: ISO.optional(), timezone: z.string().max(64).optional() }),
+  reflection: z.object({ period: z.enum(['day', 'week', 'month', 'year']).default('week'), date: ISO.optional(), timezone: z.string().max(64).optional(),
+    noAi: z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v === '1' || v === 'true') }),
   chapterCreate: z.object({
     title: z.string().trim().min(1).max(80),
     description: z.string().trim().max(500).optional().default(''),

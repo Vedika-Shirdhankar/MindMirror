@@ -124,9 +124,11 @@ async function ask(req, res, next) {
 }
 
 // GET /api/memory/reflections?period&date&timezone   ·   POST /api/memory/reflections/generate
+// GET with noAi=1 (Insights): facts only, and the index is synced without AI.
+// POST (the user clicked Create reflection) works as before.
 async function getReflection(req, res, next) {
   try {
-    await ensureSynced(req.userId);
+    await ensureSynced(req.userId, { embed: !(req.method === 'GET' && req.query.noAi) });
     const src = req.method === 'POST' ? req.body : req.query;
     const user = await loadUser(req.userId);
     res.json(await reflections.getReflection(req.userId, { ...src, generate: req.method === 'POST', user }));

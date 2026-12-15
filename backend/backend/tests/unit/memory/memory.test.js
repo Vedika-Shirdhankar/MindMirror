@@ -355,6 +355,27 @@ describe('Reflection Studio', () => {
     expect(executeWithFallback).not.toHaveBeenCalled();
   });
 
+  test('Insights read (?noAi=1): same facts, no embedding and no text generation', async () => {
+    const res = await request(app).get('/api/memory/reflections?period=month&date=2026-03-15&noAi=1').set('Authorization', auth(alice));
+    expect(res.status).toBe(200);
+    expect(res.body.counts.memories).toBe(4);
+    expect(res.body.narrativeStatus).toBe('none');
+    expect(embeddings.generateEmbedding).not.toHaveBeenCalled();
+    expect(executeWithFallback).not.toHaveBeenCalled();
+  });
+
+  test('without noAi the reflection read still syncs as before (Memory page unchanged)', async () => {
+    await request(app).get('/api/memory/reflections?period=month&date=2026-03-15').set('Authorization', auth(alice));
+    expect(embeddings.generateEmbedding).toHaveBeenCalled();
+    expect(executeWithFallback).not.toHaveBeenCalled(); // still no text generated on a read
+  });
+
+  test("Insights read never shows another user's entries", async () => {
+    const res = await request(app).get('/api/memory/reflections?period=month&date=2026-03-15&noAi=1').set('Authorization', auth(bob));
+    expect(res.body.counts.memories).toBe(1);
+    expect(JSON.stringify(res.body)).not.toMatch(/leetcode|biryani|Dance/i);
+  });
+
   test('generated items must cite entries; uncited ones are dropped; result cached', async () => {
     scriptGemini([{
       highlights: [{ text: 'You completed 100 coding problems.', refs: [4] }, { text: 'You climbed Everest.', refs: [] }],

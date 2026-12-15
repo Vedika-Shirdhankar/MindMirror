@@ -818,7 +818,8 @@ export const memoryApi = {
     method: 'POST',
     body: JSON.stringify({ question, history, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
   }),
-  reflection: (period, date) => request(`/memory/reflections${qs({ period, date, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
+  // opts.noAi: read facts without any AI call (Insights).
+  reflection: (period, date, opts = {}) => request(`/memory/reflections${qs({ period, date, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, noAi: opts.noAi ? 1 : undefined })}`),
   generateReflection: (period, date) => request('/memory/reflections/generate', {
     method: 'POST', body: JSON.stringify({ period, date, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
   }),

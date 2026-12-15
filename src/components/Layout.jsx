@@ -69,7 +69,7 @@ export default function Layout({ children, user }) {
     { id: 'companion',  heading: t('nav.sectionCompanion'),    paths: ['/companion', '/thought-ladder', '/anchor', '/mind-games'] },
     { id: 'future-you', heading: t('nav.sectionFutureYou'),    paths: ['/future-you', '/letters'] },
     { id: 'memory',     heading: t('nav.sectionMemory'),       paths: ['/memory', '/timeline'] },
-    { id: 'insights',   heading: t('nav.sectionInsights'),     paths: ['/analytics', '/patterns', '/growth', '/life-report', '/letter-from-mirror'] },
+    { id: 'insights',   heading: t('nav.sectionInsights'),     headingTo: '/insights', paths: ['/analytics', '/patterns', '/growth', '/life-report', '/letter-from-mirror'] },
   ].map(group => ({ ...group, items: group.paths.map(p => byPath[p]) }))
 
   const QUOTES = [
@@ -115,7 +115,7 @@ export default function Layout({ children, user }) {
               {heading && (
                 <h2 id={`nav-heading-${id}`} className="px-3.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text/60">
                   {headingTo ? (
-                    // Section overview link (only Write has one so far).
+                    // Section overview link (Write and Insights so far).
                     <NavLink to={headingTo} end className={({ isActive }) =>
                       `inline-flex items-center min-h-[28px] rounded-lg hover:text-primary ${isActive ? 'text-primary' : ''}`}>
                       {heading}

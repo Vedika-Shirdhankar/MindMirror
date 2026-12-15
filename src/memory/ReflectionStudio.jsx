@@ -43,9 +43,14 @@ function Bars({ items, max }) {
   )
 }
 
-export default function ReflectionStudio() {
+// Optional props (used by the Insights page; the Memory tab passes none and is unchanged):
+//   period       — controlled period; the period tabs are hidden
+//   insightsMode — read without AI (noAi), hide the Journal mood slider average
+//                  (it includes a default 5 the user never chose), mark Topics as AI-tagged
+export default function ReflectionStudio({ period: controlledPeriod, insightsMode = false } = {}) {
   const openMemory = useOpenMemory()
-  const [period, setPeriod] = useState('week')
+  const [ownPeriod, setPeriod] = useState('week')
+  const period = controlledPeriod || ownPeriod
   const [date, setDate] = useState(localTodayIso())
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -55,9 +60,9 @@ export default function ReflectionStudio() {
   useEffect(() => {
     let alive = true
     setLoading(true); setError('')
-    memoryApi.reflection(period, date).then((r) => alive && setData(r)).catch((e) => alive && setError(e.message)).finally(() => alive && setLoading(false))
+    memoryApi.reflection(period, date, { noAi: insightsMode }).then((r) => alive && setData(r)).catch((e) => alive && setError(e.message)).finally(() => alive && setLoading(false))
     return () => { alive = false }
-  }, [period, date])
+  }, [period, date, insightsMode])
 
   const generate = async () => {
     setGenerating(true); setError('')
@@ -70,12 +75,12 @@ export default function ReflectionStudio() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex p-1 rounded-2xl" style={{ background: 'color-mix(in srgb, var(--color-text) 6%, transparent)' }} role="tablist" aria-label="Reflection period">
+        {!controlledPeriod && <div className="flex p-1 rounded-2xl" style={{ background: 'color-mix(in srgb, var(--color-text) 6%, transparent)' }} role="tablist" aria-label="Reflection period">
           {PERIODS.map(([k, l]) => (
             <button key={k} role="tab" aria-selected={period === k} onClick={() => setPeriod(k)} className="text-sm px-4 py-1.5 rounded-xl transition-all"
               style={{ background: period === k ? 'var(--color-bg)' : 'transparent', color: 'var(--color-text)', boxShadow: period === k ? '0 1px 6px rgba(0,0,0,0.08)' : 'none' }}>{l}</button>
           ))}
-        </div>
+        </div>}
         <div className="flex items-center gap-2">
           <button className="p-2 rounded-full hover:bg-black/5" onClick={() => setDate((d) => shift(period, d, -1))} aria-label="Previous period"><ChevronLeft size={16} /></button>
           <span className="font-serif text-lg min-w-[180px] text-center" style={{ color: 'var(--color-text)' }}>{rangeLabel(period, data?.range)}</span>
@@ -164,7 +169,7 @@ export default function ReflectionStudio() {
                   {sr.studioMoods.length > 0 && <div className="flex flex-wrap gap-1.5">{sr.studioMoods.map((f) => <Chip key={f.label}>{f.label} ×{f.count}</Chip>)}</div>}
                   <div className="text-xs flex flex-wrap gap-x-4 gap-y-1" style={{ color: 'var(--color-text-muted)' }}>
                     {sr.averageDayRating != null && <span>Day rating avg <strong>{sr.averageDayRating}/5</strong></span>}
-                    {sr.moodSlider && <span>Mood slider avg <strong>{sr.moodSlider.average}/10</strong> ({sr.moodSlider.count})</span>}
+                    {sr.moodSlider && !insightsMode && <span>Mood slider avg <strong>{sr.moodSlider.average}/10</strong> ({sr.moodSlider.count})</span>}
                   </div>
                   {data.emotionalChanges && (data.emotionalChanges.more.length > 0 || data.emotionalChanges.less.length > 0) && (
                     <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
@@ -176,7 +181,7 @@ export default function ReflectionStudio() {
               ) : <p className="text-xs" style={{ color: 'var(--color-text-faint)' }}>No feelings recorded this {period} — that's fine.</p>}
               <p className="text-[10px] mt-3" style={{ color: 'var(--color-text-faint)' }}>{sr.note}</p>
             </Card>
-            {data.topics.length > 0 && <Card className="p-5"><div className="text-sm font-medium mb-3" style={{ color: 'var(--color-text)' }}>Topics</div><Bars items={data.topics.slice(0, 6)} /></Card>}
+            {data.topics.length > 0 && <Card className="p-5"><div className="text-sm font-medium mb-3 flex items-center gap-2" style={{ color: 'var(--color-text)' }}>Topics{insightsMode && <Chip>Includes AI-tagged themes</Chip>}</div><Bars items={data.topics.slice(0, 6)} /></Card>}
             {data.activities.length > 0 && <Card className="p-5"><div className="text-sm font-medium mb-3" style={{ color: 'var(--color-text)' }}>Activities</div><Bars items={data.activities.slice(0, 6)} /></Card>}
             <Card className="p-5">
               <div className="text-sm font-medium mb-3" style={{ color: 'var(--color-text)' }}>Entries</div>
