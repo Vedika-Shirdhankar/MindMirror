@@ -14,6 +14,9 @@ export const SOURCE_STYLE = {
   studio: { color: '#D4537E', key: 'sourceStudio' },
 }
 
+// Journal Studio's mood words (same list as the StudioEntry model).
+export const STUDIO_MOODS = ['happy', 'peaceful', 'grateful', 'excited', 'sad', 'anxious', 'overwhelmed', 'angry', 'hopeful', 'numb']
+
 // Remove Markdown symbols (**bold**, ### headings, links…) so excerpts read as plain text.
 export function plainText(s = '') {
   return String(s)
@@ -32,7 +35,10 @@ export function recordedMood(item, t) {
   const m = item?.signals?.selfMood
   if (!m || m.value == null || m.value === '') return null
   if (m.scale === 'rating5') return t('pastEntries.dayRating', { value: m.value })
-  if (m.scale === 'label') return t('pastEntries.moodWord', { value: m.value })
+  if (m.scale === 'label') {
+    const word = STUDIO_MOODS.includes(m.value) ? t(`pastEntries.moods.${m.value}`) : m.value
+    return t('pastEntries.moodWord', { value: word })
+  }
   return null
 }
 

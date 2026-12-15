@@ -295,7 +295,8 @@ function excerpt(text, max = 280) {
 }
 
 /** Index rows for a user, optionally date-bounded (YYYY-MM-DD inclusive), newest first. */
-async function listMemories(userId, { from, to, sourceType, withEmbedding = false, limit } = {}) {
+// selfMood: { scale, value } — only moods the user set (DayFrame rating5, Studio label).
+async function listMemories(userId, { from, to, sourceType, selfMood, withEmbedding = false, limit } = {}) {
   const filter = { user: userId };
   if (from || to) {
     filter.date = {};
@@ -303,6 +304,10 @@ async function listMemories(userId, { from, to, sourceType, withEmbedding = fals
     if (to) filter.date.$lte = new Date(`${to}T23:59:59.999Z`);
   }
   if (sourceType) filter.sourceType = sourceType;
+  if (selfMood) {
+    filter['signals.selfMood.scale'] = selfMood.scale;
+    filter['signals.selfMood.value'] = selfMood.value;
+  }
   const q = MemoryIndex.find(filter).sort({ date: -1 });
   if (withEmbedding) q.select('+embedding');
   if (limit) q.limit(limit);

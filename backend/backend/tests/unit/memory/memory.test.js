@@ -188,6 +188,51 @@ describe('No-AI listing (Past Entries, ?noAi=1)', () => {
     expect(feb.body.items.map((i) => i.date).sort()).toEqual(['2026-02-01', '2026-02-12']);
   });
 
+  describe('mood filter (only moods the user recorded)', () => {
+    const dayframe = async (user, iso, rating, text) => {
+      const df = await new DayFrameEntry({ user: user._id, inputMethod: 'tablet', journalDate: d(iso), userVerified: true,
+        structuredContent: { highlights: text, dayRating: rating } }).save();
+      await journal(user, iso, `Today's Highlights:\n${text}`, { source: 'dayframe', dayFrameEntry: df._id });
+    };
+    const list = (user, q) => request(app).get(`/api/memory/items?noAi=1&limit=50&${q}`).set('Authorization', auth(user));
+
+    test('rating returns only DayFrame entries with that day rating', async () => {
+      await dayframe(alice, '2026-03-11', 4, 'Mock interview');
+      await dayframe(alice, '2026-03-12', 2, 'Rough day');
+      const res = await list(alice, 'rating=4');
+      expect(res.status).toBe(200);
+      expect(res.body.items.map((i) => [i.sourceType, i.signals.selfMood])).toEqual([['dayframe', { scale: 'rating5', value: 4 }]]);
+    });
+
+    test('mood returns only Journal Studio entries with that mood word', async () => {
+      const res = await list(alice, 'mood=happy');
+      expect(res.body.items.map((i) => i.title)).toEqual(['Dance practice']);
+      expect((await list(alice, 'mood=sad')).body.total).toBe(0);
+    });
+
+    test('journal default moods are never matched, and other users stay invisible', async () => {
+      await dayframe(bob, '2026-03-11', 4, "Bob's day");
+      const res = await list(alice, 'rating=4');
+      expect(res.body.total).toBe(0); // Alice's journals carry slider moods (6, 4, 9…), not day ratings
+      expect(JSON.stringify(res.body)).not.toMatch(/Bob/);
+      expect((await list(bob, 'rating=4')).body.total).toBe(1);
+    });
+
+    test('works together with the date and source filters', async () => {
+      await dayframe(alice, '2026-03-11', 4, 'Mock interview');
+      expect((await list(alice, 'rating=4&from=2026-03-01&to=2026-03-31')).body.total).toBe(1);
+      expect((await list(alice, 'rating=4&from=2026-04-01')).body.total).toBe(0);
+      expect((await list(alice, 'rating=4&sourceType=video')).body.total).toBe(0);
+    });
+
+    test('rejects both filters at once and unknown values', async () => {
+      expect((await list(alice, 'rating=4&mood=happy')).status).toBe(400);
+      expect((await list(alice, 'rating=6')).status).toBe(400);
+      expect((await list(alice, 'rating=0')).status).toBe(400);
+      expect((await list(alice, 'mood=ecstatic')).status).toBe(400);
+    });
+  });
+
   test('rejects an invalid noAi value', async () => {
     const res = await request(app).get('/api/memory/items?noAi=maybe').set('Authorization', auth(alice));
     expect(res.status).toBe(400);

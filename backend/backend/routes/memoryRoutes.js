@@ -14,11 +14,15 @@ const ISO = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
 const page = z.coerce.number().int().min(1).max(10000).default(1);
 const ref = z.object({ sourceType: SOURCE, sourceId: objectId });
+// Moods exactly as the user can set them: DayFrame day rating (1-5) and Journal Studio's mood words.
+const STUDIO_MOOD = z.enum(['happy', 'peaceful', 'grateful', 'excited', 'sad', 'anxious', 'overwhelmed', 'angry', 'hopeful', 'numb']);
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 const schemas = {
   list: z.object({ from: ISO.optional(), to: ISO.optional(), sourceType: SOURCE.optional(), page, limit: z.coerce.number().int().min(1).max(50).default(20),
-    noAi: z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v === '1' || v === 'true') }),
+    noAi: z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v === '1' || v === 'true'),
+    rating: z.coerce.number().int().min(1).max(5).optional(), mood: STUDIO_MOOD.optional() })
+    .refine((q) => !(q.rating && q.mood), { message: 'Filter by a day rating or a mood word, not both', path: ['mood'] }),
   itemParams: z.object({ sourceType: SOURCE, sourceId: objectId }),
   connQuery: z.object({ explain: z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v === '1' || v === 'true') }),
   range: z.object({ from: ISO.optional(), to: ISO.optional() }),

@@ -1,12 +1,12 @@
 // src/pages/PastEntries.jsx — every entry from every source (/write/entries).
 // Built on the existing Memory index (/api/memory/items) with noAi=1, so opening
-// this page never calls Gemini. Filters live in the URL: ?from=&to=&source=
+// this page never calls Gemini. Filters live in the URL: ?from=&to=&source=&rating=&mood=
 import { useEffect, useState, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
 import { memoryApi } from '../lib/api.js'
-import EntryTimeline, { SOURCE_STYLE } from '../write/EntryTimeline.jsx'
+import EntryTimeline, { SOURCE_STYLE, STUDIO_MOODS } from '../write/EntryTimeline.jsx'
 
 const PAGE_SIZE = 20
 const SOURCES = ['dayframe', 'journal', 'video', 'studio']
@@ -18,6 +18,9 @@ export default function PastEntries() {
   const from = ISO.test(params.get('from') || '') ? params.get('from') : ''
   const to = ISO.test(params.get('to') || '') ? params.get('to') : ''
   const source = SOURCES.includes(params.get('source')) ? params.get('source') : ''
+  // Mood as the user recorded it: a DayFrame day rating (1-5) OR a Journal Studio mood word.
+  const rating = /^[1-5]$/.test(params.get('rating') || '') ? params.get('rating') : ''
+  const mood = !rating && STUDIO_MOODS.includes(params.get('mood')) ? params.get('mood') : ''
 
   const [items, setItems] = useState([])
   const [page, setPage] = useState(1)
@@ -27,7 +30,7 @@ export default function PastEntries() {
 
   const load = useCallback((pageNo) => {
     setStatus(pageNo === 1 ? 'loading' : 'more')
-    return memoryApi.items({ noAi: 1, page: pageNo, limit: PAGE_SIZE, from, to, sourceType: source })
+    return memoryApi.items({ noAi: 1, page: pageNo, limit: PAGE_SIZE, from, to, sourceType: source, rating, mood })
       .then((res) => {
         setItems((prev) => (pageNo === 1 ? res.items : [...prev, ...res.items]))
         setTotal(res.total)
@@ -36,7 +39,7 @@ export default function PastEntries() {
         setStatus('ready')
       })
       .catch(() => setStatus('error'))
-  }, [from, to, source])
+  }, [from, to, source, rating, mood])
 
   useEffect(() => { load(1) }, [load])
 
@@ -45,7 +48,17 @@ export default function PastEntries() {
     if (value) next.set(key, value); else next.delete(key)
     setParams(next, { replace: true })
   }
-  const filtered = Boolean(from || to || source)
+  const filtered = Boolean(from || to || source || rating || mood)
+
+  // One dropdown, two scales kept apart: value 'rating:4' or 'mood:hopeful'.
+  const moodValue = rating ? `rating:${rating}` : mood ? `mood:${mood}` : ''
+  const setMoodFilter = (v) => {
+    const next = new URLSearchParams(params)
+    next.delete('rating'); next.delete('mood')
+    const [kind, val] = v.split(':')
+    if (kind && val) next.set(kind, val)
+    setParams(next, { replace: true })
+  }
 
   const chip = (value, label) => {
     const active = source === value
@@ -89,6 +102,21 @@ export default function PastEntries() {
         <div className="flex flex-wrap items-end gap-3">
           {dateInput('from', from, t('pastEntries.from'))}
           {dateInput('to', to, t('pastEntries.to'))}
+          <label className="flex flex-col gap-1 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            {t('pastEntries.moodFilter')}
+            <select value={moodValue} onChange={(e) => setMoodFilter(e.target.value)}
+              aria-describedby={moodValue ? 'mood-filter-note' : undefined}
+              className="min-h-[44px] px-3 rounded-2xl text-sm"
+              style={{ background: 'var(--color-surface)', color: 'var(--color-text)', border: '1px solid var(--color-surface-border)' }}>
+              <option value="">{t('pastEntries.moodAny')}</option>
+              <optgroup label={t('pastEntries.moodGroupRating')}>
+                {[5, 4, 3, 2, 1].map((n) => <option key={n} value={`rating:${n}`}>{t('pastEntries.ratingOption', { value: n })}</option>)}
+              </optgroup>
+              <optgroup label={t('pastEntries.moodGroupStudio')}>
+                {STUDIO_MOODS.map((m) => <option key={m} value={`mood:${m}`}>{t(`pastEntries.moods.${m}`)}</option>)}
+              </optgroup>
+            </select>
+          </label>
           {filtered && (
             <button type="button" onClick={() => setParams(new URLSearchParams(), { replace: true })}
               className="min-h-[44px] px-4 rounded-2xl text-sm" style={{ color: 'var(--color-primary)' }}>
@@ -96,6 +124,9 @@ export default function PastEntries() {
             </button>
           )}
         </div>
+        {moodValue && (
+          <p id="mood-filter-note" className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{t('pastEntries.moodFilterNote')}</p>
+        )}
       </div>
 
       <div role="status" aria-live="polite" className="sr-only">

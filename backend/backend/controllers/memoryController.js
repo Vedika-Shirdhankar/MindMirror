@@ -24,15 +24,16 @@ async function sync(req, res, next) {
   try { res.json({ stats: await memoryService.syncUserMemories(req.userId, { force: true }) }); } catch (err) { next(err); }
 }
 
-// GET /api/memory/items?from&to&sourceType&page&limit&noAi
+// GET /api/memory/items?from&to&sourceType&page&limit&noAi&rating&mood
 // noAi=1: bring the index up to date without any AI call (used by Past Entries).
 async function listItems(req, res, next) {
   try {
     // With noAi the first page always re-checks sources, so a just-written entry shows up;
     // later pages (Load more) reuse that result.
     await ensureSynced(req.userId, { embed: !req.query.noAi, force: Boolean(req.query.noAi) && req.query.page === 1 });
-    const { from, to, sourceType, page, limit } = req.query;
-    const all = await memoryService.listMemories(req.userId, { from, to, sourceType });
+    const { from, to, sourceType, page, limit, rating, mood } = req.query;
+    const selfMood = rating ? { scale: 'rating5', value: rating } : mood ? { scale: 'label', value: mood } : undefined;
+    const all = await memoryService.listMemories(req.userId, { from, to, sourceType, selfMood });
     const start = (page - 1) * limit;
     const slice = all.slice(start, start + limit);
     const hydrated = await memoryService.hydrate(req.userId, slice);
