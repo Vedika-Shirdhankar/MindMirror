@@ -26,6 +26,7 @@ import JournalStudio from './pages/JournalStudio.jsx'
 import DayFrame from './pages/DayFrame.jsx'
 import Write from './pages/Write.jsx'
 import PastEntries from './pages/PastEntries.jsx'
+import JournalModeSwitch from './write/JournalModeSwitch.jsx'
 import Memory from './pages/Memory.jsx'
 import FutureYou from './pages/FutureYou.jsx'
 import { MemoryViewerProvider } from './memory/MemoryShared.jsx'
@@ -44,7 +45,12 @@ function RedirectKeepQuery({ to, add = {} }) {
 // /write/journal shows Journal; /write/journal?mode=styled shows the existing Journal Studio page.
 function JournalRoute() {
   const [params] = useSearchParams()
-  return params.get('mode') === 'styled' ? <JournalStudio /> : <Journal />
+  return (
+    <>
+      <JournalModeSwitch />
+      {params.get('mode') === 'styled' ? <JournalStudio /> : <Journal />}
+    </>
+  )
 }
 
 function ProtectedShell() {
