@@ -14,8 +14,13 @@ const { todayInTimezone } = require('../utils/dayframeQuery');
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 const loadUser = (id) => User.findById(id).select('aiConsent language');
 
-/** Keeps the index fresh before reads (throttled + deduplicated inside the service). */
-async function ensureSynced(userId, opts) {
+/**
+ * Keeps the index fresh before reads (throttled + deduplicated inside the service).
+ * Default: no AI (embed: false) — opening any Memory view never calls Gemini.
+ * Embeddings are made only when the user acts: POST /sync (Update memories), Ask,
+ * Create reflection — those pass { embed: true }.
+ */
+async function ensureSynced(userId, opts = { embed: false }) {
   try { await memoryService.syncUserMemories(userId, opts); } catch (e) { /* reads still work on the last good index */ }
 }
 
@@ -28,9 +33,8 @@ async function sync(req, res, next) {
 // noAi=1: bring the index up to date without any AI call (used by Past Entries).
 async function listItems(req, res, next) {
   try {
-    // With noAi the first page always re-checks sources, so a just-written entry shows up;
-    // later pages (Load more) reuse that result.
-    await ensureSynced(req.userId, { embed: !req.query.noAi, force: Boolean(req.query.noAi) && req.query.page === 1 });
+    // First page always re-checks sources so a just-written entry shows up; Load more reuses it.
+    await ensureSynced(req.userId, { embed: false, force: req.query.page === 1 });
     const { from, to, sourceType, page, limit, rating, mood } = req.query;
     const selfMood = rating ? { scale: 'rating5', value: rating } : mood ? { scale: 'label', value: mood } : undefined;
     const all = await memoryService.listMemories(req.userId, { from, to, sourceType, selfMood });
@@ -116,7 +120,7 @@ async function getThreads(req, res, next) {
 // POST /api/memory/ask  { question, timezone, history }
 async function ask(req, res, next) {
   try {
-    await ensureSynced(req.userId);
+    await ensureSynced(req.userId, { embed: true }); // the user asked a question
     const user = await loadUser(req.userId);
     const result = await agent.askPast(req.userId, { ...req.body, user });
     res.json(result);
@@ -124,11 +128,10 @@ async function ask(req, res, next) {
 }
 
 // GET /api/memory/reflections?period&date&timezone   ·   POST /api/memory/reflections/generate
-// GET with noAi=1 (Insights): facts only, and the index is synced without AI.
-// POST (the user clicked Create reflection) works as before.
+// GET: facts only, index synced without AI. POST: the user clicked Create reflection.
 async function getReflection(req, res, next) {
   try {
-    await ensureSynced(req.userId, { embed: !(req.method === 'GET' && req.query.noAi) });
+    await ensureSynced(req.userId, { embed: req.method === 'POST' }); // POST = Create reflection
     const src = req.method === 'POST' ? req.body : req.query;
     const user = await loadUser(req.userId);
     res.json(await reflections.getReflection(req.userId, { ...src, generate: req.method === 'POST', user }));

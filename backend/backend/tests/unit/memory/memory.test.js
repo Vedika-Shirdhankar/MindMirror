@@ -171,9 +171,12 @@ describe('No-AI listing (Past Entries, ?noAi=1)', () => {
     expect([...stores[0].values()].every((m) => m.embeddingStatus === 'ready')).toBe(true);
   });
 
-  test('without noAi the list still embeds as before', async () => {
-    await request(app).get('/api/memory/items').set('Authorization', auth(alice));
-    expect(embeddings.generateEmbedding).toHaveBeenCalledTimes(2);
+  test('no Memory read embeds, with or without noAi; Update memories (POST /sync) does', async () => {
+    const reads = ['/api/memory/items', '/api/memory/threads', '/api/memory/graph', '/api/memory/numbers', '/api/memory/reflections?period=month&date=2026-03-15', '/api/memory/chapters'];
+    for (const url of reads) expect((await request(app).get(url).set('Authorization', auth(alice))).status).toBe(200);
+    expect(embeddings.generateEmbedding).not.toHaveBeenCalled();
+    const res = await request(app).post('/api/memory/sync').set('Authorization', auth(alice));
+    expect(res.body.stats.embedded).toBe(2);
   });
 
   test("filters by source and date, and never returns another user's entries", async () => {
@@ -364,10 +367,10 @@ describe('Reflection Studio', () => {
     expect(executeWithFallback).not.toHaveBeenCalled();
   });
 
-  test('without noAi the reflection read still syncs as before (Memory page unchanged)', async () => {
+  test('a reflection read never calls AI, with or without noAi', async () => {
     await request(app).get('/api/memory/reflections?period=month&date=2026-03-15').set('Authorization', auth(alice));
-    expect(embeddings.generateEmbedding).toHaveBeenCalled();
-    expect(executeWithFallback).not.toHaveBeenCalled(); // still no text generated on a read
+    expect(embeddings.generateEmbedding).not.toHaveBeenCalled();
+    expect(executeWithFallback).not.toHaveBeenCalled();
   });
 
   test("Insights read never shows another user's entries", async () => {

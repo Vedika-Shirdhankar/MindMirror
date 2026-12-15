@@ -1,5 +1,5 @@
 // src/pages/Memory.jsx — Memory Intelligence: Ask · Journeys · Reflections · Chapters · Graph · Numbers
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import '@fontsource/fraunces/400.css'
 import '@fontsource/fraunces/600.css'
@@ -28,13 +28,16 @@ const TABS = [
 export default function Memory() {
   const [params, setParams] = useSearchParams()
   const tab = TABS.find((t) => t.id === params.get('tab')) || TABS[0]
-  const [syncState, setSyncState] = useState('syncing')
+  // No AI on open: the views read the index as it is (the server brings it up to date without
+  // AI). 'Update memories' runs the full update, which can make embeddings, only on click.
+  const [syncState, setSyncState] = useState('idle') // idle | syncing | ready | error
   const [syncKey, setSyncKey] = useState(0)
-
-  useEffect(() => {
+  const updateMemories = () => {
     setSyncState('syncing')
-    memoryApi.sync().then(() => setSyncState('ready')).catch(() => setSyncState('error'))
-  }, [syncKey])
+    memoryApi.sync()
+      .then(() => { setSyncState('ready'); setSyncKey((k) => k + 1) })
+      .catch(() => setSyncState('error'))
+  }
 
   const Comp = tab.Comp
   return (
@@ -47,10 +50,10 @@ export default function Memory() {
             Everything you've written, spoken, recorded and handwritten — connected across time, and only ever described in your own words.
           </p>
         </div>
-        <button onClick={() => setSyncKey((k) => k + 1)} className="self-start md:self-auto text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-full"
-          style={{ background: 'color-mix(in srgb, var(--color-text) 6%, transparent)', color: 'var(--color-text-muted)' }} title="Re-index new and edited entries">
+        <button onClick={updateMemories} disabled={syncState === 'syncing'} className="self-start md:self-auto text-xs flex items-center gap-1.5 px-3 min-h-[36px] rounded-full"
+          style={{ background: 'color-mix(in srgb, var(--color-text) 6%, transparent)', color: 'var(--color-text-muted)' }} title="Re-index new and edited entries (may use AI to link related memories)">
           <RefreshCw size={12} className={syncState === 'syncing' ? 'animate-spin' : ''} />
-          {syncState === 'syncing' ? 'Updating memories…' : syncState === 'error' ? 'Couldn’t update — retry' : 'Memories up to date'}
+          {syncState === 'syncing' ? 'Updating memories…' : syncState === 'error' ? 'Couldn’t update — retry' : syncState === 'ready' ? 'Memories up to date' : 'Update memories'}
         </button>
       </header>
 
