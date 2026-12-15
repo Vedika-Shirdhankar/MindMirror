@@ -20,6 +20,7 @@ const TREND_LABEL = { improving: 'Improving', worsening: 'Worsening', stable: 'S
 const TREND_COLOR = { improving: '#5DCAA5', worsening: '#E24B4A', stable: '#AFA9EC', unknown: 'rgba(232,230,240,0.4)' }
 
 import SafetyModeModal from '../components/SafetyModeModal.jsx'
+import { RelatedMemoriesToggle } from '../memory/MemoryShared.jsx'
 
 const ML_LABEL_MAP = {
   anxiety: { label: 'Anxiety', color: '#AFA9EC', bg: 'rgba(175, 169, 236, 0.15)' },
@@ -761,6 +762,7 @@ export default function Journal() {
                   </button>
                 </div>
               </div>
+              <RelatedMemoriesToggle sourceType={e.source === 'dayframe' ? 'dayframe' : 'journal'} sourceId={e._id} />
             </div>
           ))}
           {entries.length === 0 && (

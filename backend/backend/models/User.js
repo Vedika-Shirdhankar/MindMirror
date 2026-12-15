@@ -38,6 +38,14 @@ const userSchema = new mongoose.Schema(
         dyslexiaFont: { type: Boolean, default: false }
       }
     },
+    // ── AI processing consent (DayFrame handwritten journal) ──
+    // dayFrameExtraction: user has read the disclosure and agreed to send page images to Gemini for handwriting recognition.
+    // dayFrameAnalysis:   verified DayFrame entries may be analysed (DistilBERT, Gemini reflections, embeddings).
+    aiConsent: {
+      dayFrameExtraction: { type: Boolean, default: false },
+      dayFrameExtractionAcceptedAt: { type: Date, default: null },
+      dayFrameAnalysis: { type: Boolean, default: true },
+    },
     // ── Personalized Support & Grounding Preferences ──
     supportPreferences: {
       spiritualPreference: {

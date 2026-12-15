@@ -154,22 +154,42 @@ async function analyzeJournalEntry(entryText, previousEntries, userApiKey, langu
 
   const prompt = `NEW JOURNAL ENTRY:\n"${entryText}"`;
 
-  const rawText = await executeWithFallback(async (genAI) => {
-    const model = genAI.getGenerativeModel({
-      model: config.gemini.model || 'gemini-2.0-flash',
-      systemInstruction: buildSystemPrompt(previousEntries, language, supportPreferences),
-    });
+  const models = [...new Set([config.gemini.model, 'gemini-2.5-flash', 'gemini-2.0-flash'].filter(Boolean))];
+  let rawText = null;
+  let lastErr = null;
+  for (let i = 0; i < models.length; i++) {
+    try {
+      rawText = await executeWithFallback(async (genAI) => {
+        const model = genAI.getGenerativeModel(
+          {
+            model: models[i],
+            systemInstruction: buildSystemPrompt(previousEntries, language, supportPreferences),
+          },
+          { timeout: 30000 }
+        );
 
-    const result = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.2,
-      },
-    });
+        const result = await model.generateContent(
+          {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.2,
+            },
+          },
+          { timeout: 30000 }
+        );
 
-    return result.response.text();
-  });
+        return result.response.text();
+      });
+      break;
+    } catch (err) {
+      lastErr = err;
+      const retryable = err?.status === 429 || err?.status === 503 || err?.status === 500 || err?.status === 404 ||
+        /quota|rate limit|high demand|service unavailable|not found|fetch failed|timed out|timeout|aborted/i.test(err?.message || '');
+      if (!retryable || i === models.length - 1) throw err;
+    }
+  }
+  if (rawText == null) throw lastErr || new Error('AI analysis failed.');
 
   let parsed;
   try {

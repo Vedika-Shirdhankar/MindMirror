@@ -16,7 +16,7 @@ async function generateLetter(req, res, next) {
     const firstName = (user?.name || 'there').split(' ')[0];
 
     // Gather all data sources
-    const entries = await JournalEntry.find({ user: req.userId }).sort({ date: 1 }).lean();
+    const entries = await JournalEntry.find({ user: req.userId }).sort({ date: 1 }).then((docs) => docs.map((d) => d.toObject({ getters: true })));
 
     if (entries.length < 2) {
       return res.json({

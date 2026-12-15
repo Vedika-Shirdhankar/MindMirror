@@ -171,6 +171,8 @@ async function getCalendarData(req, res, next) {
         risk_level: e.risk_level || 'none',
         resolved: e.resolved || false,
         primaryEmotion: primaryEm,
+        source: e.source || 'journal',
+        dayFrameEntry: e.dayFrameEntry || null,
       });
 
       if (e.emotions && Array.isArray(e.emotions)) {

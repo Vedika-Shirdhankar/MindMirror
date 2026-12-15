@@ -67,6 +67,14 @@ async function exportUserData(req, res, next) {
       AnchorItem.find({ user: req.userId }).lean(),
     ]);
 
+    // DayFrame entries — decrypted via getters (images are not embedded; they remain downloadable in-app)
+    const DayFrameEntry = require('../models/DayFrameEntry');
+    const dayframe = (await DayFrameEntry.find({ user: req.userId })).map((d) => {
+      const o = d.toJSON();
+      delete o.pages;
+      return o;
+    });
+
     const exportPayload = {
       user: {
         id: user._id,
@@ -82,6 +90,8 @@ async function exportUserData(req, res, next) {
       letters,
       actions,
       anchors,
+      dayframe,
+      futureYou: await require('../services/futureYouService').exportForUser(req.userId),
       exportedAt: new Date().toISOString(),
     };
 
@@ -112,7 +122,19 @@ async function deleteAccount(req, res, next) {
 
     // Cascade delete all associated user data
     const FutureSelfMessage = require('../models/FutureSelfMessage');
+
+    // DayFrame: remove encrypted handwritten page images from private storage first
+    const DayFrameEntry = require('../models/DayFrameEntry');
+    const { deletePages } = require('../services/dayframeStorageService');
+    const dayFrameEntries = await DayFrameEntry.find({ user: req.userId }).select('pages');
+    await Promise.all(dayFrameEntries.map((d) => deletePages(d.pages)));
+
     await Promise.all([
+      DayFrameEntry.deleteMany({ user: req.userId }),
+      require('../models/MemoryIndex').deleteMany({ user: req.userId }),
+      require('../models/LifeChapter').deleteMany({ user: req.userId }),
+      require('../models/MemoryReflection').deleteMany({ user: req.userId }),
+      require('../services/futureYouService').deleteAllForUser(req.userId),
       JournalEntry.deleteMany({ user: req.userId }),
       VideoReflection.deleteMany({ user: req.userId }),
       Chat.deleteMany({ user: req.userId }),

@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   MessageCircle, BookOpen, Clock, BarChart2, TrendingUp,
   Layers, Mail, Settings, Heart, Lock, LogOut, PieChart, Gamepad2, Video, Scroll, Sparkles, Palette, Sun, Home,
-  Anchor, Leaf, Search, Bell, PenSquare
+  Anchor, Leaf, Search, Bell, PenSquare, NotebookPen, Brain, Compass
 } from 'lucide-react'
+import NotificationBell from '../futureyou/NotificationBell.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useTranslation } from 'react-i18next'
 import AmbientScene from './AmbientScene.jsx'
@@ -16,7 +17,6 @@ export default function Layout({ children, user }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
-  const [notification, setNotification] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
 
   useEffect(() => {
@@ -35,6 +35,9 @@ export default function Layout({ children, user }) {
     { to: '/companion',          icon: MessageCircle, label: t('nav.companion'), tagline: t('nav.companionTagline') },
     { to: '/journal',            icon: BookOpen,      label: t('nav.journal'), tagline: t('nav.journalTagline') },
     { to: '/journal-studio',     icon: PenSquare,     label: 'Journal Studio', tagline: 'Creative journaling with stickers' },
+    { to: '/dayframe',           icon: NotebookPen,   label: 'DayFrame',       tagline: 'Handwritten daily journal' },
+    { to: '/future-you',         icon: Compass,       label: 'Future You',     tagline: "Stuck in the past? Park it and study" },
+    { to: '/memory',             icon: Brain,         label: 'Memory',         tagline: 'Talk to your past, chapters, graph' },
     { to: '/anchor',             icon: Anchor,        label: t('nav.anchor'), tagline: t('nav.anchorTagline') }, 
     { to: '/life-report',        icon: Sparkles,      label: t('nav.lifeReport'), tagline: t('nav.lifeReportTagline') },
     { to: '/letter-from-mirror', icon: Scroll,        label: t('nav.letterFromMirror'), tagline: t('nav.letterFromMirrorTagline') },
@@ -172,36 +175,7 @@ export default function Layout({ children, user }) {
             </kbd>
           </button>
           <div className="flex items-center gap-4 ml-auto">
-            <div className="relative">
-              <button onClick={() => setNotification(open => !open)} className="icon-button" aria-label="Toggle notifications" aria-expanded={notification}><Bell size={16} /></button>
-              <AnimatePresence>
-                {notification && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                    className="absolute right-0 top-11 w-64 rounded-2xl border border-primary/20 bg-white/90 backdrop-blur-xl p-4 text-xs text-text/80 shadow-2xl z-50"
-                  >
-                    <div className="flex items-center gap-2 mb-2 text-primary font-medium">
-                      <Sparkles size={14} />
-                      A gentle reminder
-                    </div>
-                    <AnimatePresence mode="wait">
-                      <motion.p
-                        key={quoteIndex}
-                        initial={{ opacity: 0, x: -5 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 5 }}
-                        transition={{ duration: 0.4 }}
-                        className="italic text-text/70 leading-relaxed"
-                      >
-                        "{QUOTES[quoteIndex]}"
-                      </motion.p>
-                    </AnimatePresence>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            <NotificationBell fallbackQuote={QUOTES[quoteIndex]} />
             <button onClick={() => navigate('/settings')} className="flex items-center gap-2 hover:bg-black/5 p-1.5 pr-3 rounded-full transition-colors">
               <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs font-semibold overflow-hidden border border-primary/20">
                 {user?.avatar ? (

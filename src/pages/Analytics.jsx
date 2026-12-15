@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react'
 import * as api from '../lib/api.js'
+import LifeInNumbers from '../memory/LifeInNumbers.jsx'
 import { RISK_COLORS } from '../lib/api.js'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts'
 import { AlertCircle, Activity, PieChart as PieIcon, Layers, Zap, Heart } from 'lucide-react'
@@ -82,6 +83,8 @@ export default function Analytics() {
     .map(([key, value]) => ({ name: key, value, color: SENTIMENT_COLORS[key] || '#888' }))
 
   return (
+    <>
+    <div className="max-w-6xl mx-auto px-4 md:px-8 pt-8"><LifeInNumbers /></div>
     <div className="max-w-2xl mx-auto px-6 py-8">
 
       {/* ── Hero Header ─────────────────────────────────── */}
@@ -259,5 +262,6 @@ export default function Analytics() {
         </>
       )}
     </div>
+    </>
   )
 }

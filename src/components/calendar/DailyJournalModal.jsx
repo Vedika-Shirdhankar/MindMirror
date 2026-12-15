@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   X, Calendar as CalendarIcon, Sparkles, Plus, Clock, Smile, Frown,
   Meh, AlertCircle, Heart, ArrowRight, ShieldCheck, CheckCircle2, ChevronDown, ChevronUp
@@ -124,10 +125,20 @@ export default function DailyJournalModal({
                           Distress: {entry.mood_score ?? entry.mood ?? '—'}/10
                         </span>
                       </div>
-                      <span className="text-[11px] text-text/40 flex items-center gap-1">
-                        <Clock size={11} />
-                        {entry.date ? format(parseISO(entry.date), 'h:mm a') : 'Recorded'}
-                      </span>
+                      {entry.source === 'dayframe' && entry.dayFrameEntry ? (
+                        <Link
+                          to={`/dayframe?entry=${entry.dayFrameEntry}`}
+                          className="text-[11px] px-2 py-0.5 rounded-full bg-white/70 border border-black/5 text-text/70 hover:text-text"
+                          title="Open the original handwritten page in DayFrame"
+                        >
+                          ✍︎ Handwritten · DayFrame
+                        </Link>
+                      ) : (
+                        <span className="text-[11px] text-text/40 flex items-center gap-1">
+                          <Clock size={11} />
+                          {entry.date ? format(parseISO(entry.date), 'h:mm a') : 'Recorded'}
+                        </span>
+                      )}
                     </div>
 
                     {/* Emotions & Intensity */}

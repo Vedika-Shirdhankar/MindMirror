@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import * as api from '../lib/api.js'
 import { THEMES } from '../lib/api.js'
 import { format, parseISO } from 'date-fns'
@@ -169,6 +170,13 @@ export default function Timeline() {
                               }}>
                               ✓ resolved
                             </span>
+                          )}
+                          {e.source === 'dayframe' && e.dayFrameEntry && (
+                            <Link to={`/dayframe?entry=${e.dayFrameEntry}`} className="text-xs px-2 py-0.5 rounded-full"
+                              style={{ background: 'rgba(139,130,236,0.08)', color: 'var(--color-primary)', border: '1px solid rgba(139,130,236,0.2)' }}
+                              title="Open the original handwritten page">
+                              ✍︎ handwritten
+                            </Link>
                           )}
                         </div>
                       </div>

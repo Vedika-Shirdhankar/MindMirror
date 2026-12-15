@@ -7,6 +7,7 @@ const { CRISIS_RESOURCES } = require('../utils/crisisResources');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { generateEmbedding } = require('../utils/embeddings');
 const { findSimilarEntries, findSimilarVideos } = require('../utils/vectorSearch');
+const { decrypt } = require('../utils/encryption');
 const VideoReflection = require('../models/VideoReflection');
 const { extractAndSaveActions } = require('../utils/actionExtractor');
 const { retrievePastSelfRecommendation } = require('../utils/pastSelfRetrieval');
@@ -20,7 +21,9 @@ const { retrievePastSelfRecommendation } = require('../utils/pastSelfRetrieval')
 function buildMemoryContext(memories) {
   if (!memories || !memories.length) return null;
 
-  return memories.map(e => {
+  return memories.map(raw => {
+    // Recent-entry fallbacks use .lean(), which skips decrypt getters — decrypt here (no-op on plaintext).
+    const e = { ...raw, text: decrypt(raw.text), summary: decrypt(raw.summary), resolvedNote: decrypt(raw.resolvedNote) };
     const date      = new Date(e.date).toISOString().split('T')[0];
     const distress  = e.mood_score ?? e.mood ?? '?';
     const themes    = (e.themes   || []).join(', ') || 'none';
@@ -510,7 +513,7 @@ async function sendMessage(req, res, next) {
     let supportPayload = undefined;
     if (riskFlag) {
       const FutureSelfMessage = require('../models/FutureSelfMessage');
-      const futureSelf = await FutureSelfMessage.findOne({ user: req.userId }).lean();
+      const futureSelf = await FutureSelfMessage.findOne({ user: req.userId }).then((d) => (d ? d.toObject({ getters: true }) : null));
       supportPayload = {
         ...CRISIS_RESOURCES,
         isSafetyMode: true,
@@ -663,7 +666,7 @@ async function streamMessage(req, res, next) {
     let streamSupport = undefined;
     if (riskFlag) {
       const FutureSelfMessage = require('../models/FutureSelfMessage');
-      const futureSelf = await FutureSelfMessage.findOne({ user: req.userId }).lean();
+      const futureSelf = await FutureSelfMessage.findOne({ user: req.userId }).then((d) => (d ? d.toObject({ getters: true }) : null));
       streamSupport = {
         ...CRISIS_RESOURCES,
         isSafetyMode: true,

@@ -698,3 +698,164 @@ export async function updateFutureSelfStatus(status) {
     body: JSON.stringify({ status }),
   });
 }
+// ── DayFrame (handwritten daily journal) ─────────────────────────────────────
+
+export async function getDayFrameSettings() {
+  return request('/dayframe/settings');
+}
+
+export async function updateDayFrameSettings(patch) {
+  return request('/dayframe/settings', { method: 'PUT', body: JSON.stringify(patch) });
+}
+
+/** pages: Blob[] (PNG/JPEG/WEBP/PDF). Returns { entry }. */
+export async function uploadDayFramePages(pages, { inputMethod, journalDate, journalDateSource } = {}) {
+  const form = new FormData();
+  pages.forEach((blob, i) => {
+    const ext = blob.type === 'application/pdf' ? 'pdf' : blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+    form.append('pages', blob, blob.name || `page-${i + 1}.${ext}`);
+  });
+  form.append('inputMethod', inputMethod);
+  if (journalDate) form.append('journalDate', journalDate);
+  if (journalDateSource) form.append('journalDateSource', journalDateSource);
+  return request('/dayframe/upload', { method: 'POST', body: form });
+}
+
+/** Throws an Error with .code === 'AI_CONSENT_REQUIRED' when consent is needed. */
+export async function extractDayFrameEntry(entryId, acknowledgeAiProcessing = false) {
+  const token = getToken();
+  const response = await fetch(`${BASE_URL}/dayframe/extract`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ entryId, acknowledgeAiProcessing }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(body.error || `Request failed with status ${response.status}`);
+    err.code = body.code;
+    err.status = response.status;
+    err.entry = body.entry;
+    throw err;
+  }
+  return body;
+}
+
+export async function getDayFrameEntries(params = {}) {
+  const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '')).toString();
+  return request(`/dayframe/entries${qs ? `?${qs}` : ''}`);
+}
+
+export async function getDayFrameEntry(id) {
+  return request(`/dayframe/entries/${id}`);
+}
+
+export async function updateDayFrameEntry(id, payload) {
+  return request(`/dayframe/entries/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+}
+
+export async function reanalyzeDayFrameEntry(id) {
+  return request(`/dayframe/entries/${id}/analyze`, { method: 'POST' });
+}
+
+export async function deleteDayFrameEntry(id) {
+  return request(`/dayframe/entries/${id}`, { method: 'DELETE' });
+}
+
+export async function getDayFrameCalendar(year, month) {
+  return request(`/dayframe/calendar?year=${year}&month=${month}`);
+}
+
+export async function getDayFrameAnalytics({ period = 'week', date, timezone, narrative = false } = {}) {
+  const qs = new URLSearchParams({ period, ...(date ? { date } : {}), ...(timezone ? { timezone } : {}), ...(narrative ? { narrative: '1' } : {}) });
+  return request(`/dayframe/analytics?${qs.toString()}`);
+}
+
+export async function searchDayFrame(query, timezone) {
+  return request('/dayframe/search', { method: 'POST', body: JSON.stringify({ query, timezone }) });
+}
+
+/**
+ * Fetches a private DayFrame page image with the auth header and returns an object URL.
+ * Page images are never exposed through public URLs, so <img src> can't load them directly.
+ */
+const _dayFrameImageCache = new Map();
+export async function fetchDayFrameImage(apiPath) {
+  if (_dayFrameImageCache.has(apiPath)) return _dayFrameImageCache.get(apiPath);
+  const promise = (async () => {
+    const token = getToken();
+    const path = apiPath.startsWith('/api/') ? apiPath.slice(4) : apiPath;
+    const response = await fetch(`${BASE_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!response.ok) throw new Error('Could not load page image.');
+    const blob = await response.blob();
+    return { url: URL.createObjectURL(blob), type: blob.type };
+  })();
+  _dayFrameImageCache.set(apiPath, promise);
+  promise.catch(() => _dayFrameImageCache.delete(apiPath));
+  return promise;
+}
+
+export function forgetDayFrameImages(entryId) {
+  for (const [key, p] of _dayFrameImageCache.entries()) {
+    if (key.includes(`/entries/${entryId}/`)) {
+      p.then((r) => URL.revokeObjectURL(r.url)).catch(() => {});
+      _dayFrameImageCache.delete(key);
+    }
+  }
+}
+
+// ── Memory Intelligence (/api/memory) ────────────────────────────────────────
+const qs = (o = {}) => {
+  const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v != null && v !== '')).toString();
+  return s ? `?${s}` : '';
+};
+export const memoryApi = {
+  sync: () => request('/memory/sync', { method: 'POST' }),
+  items: (params) => request(`/memory/items${qs(params)}`),
+  item: (sourceType, sourceId) => request(`/memory/items/${sourceType}/${sourceId}`),
+  connections: (sourceType, sourceId, explain = false) => request(`/memory/items/${sourceType}/${sourceId}/connections${explain ? '?explain=1' : ''}`),
+  threads: (params) => request(`/memory/threads${qs(params)}`),
+  ask: (question, history = []) => request('/memory/ask', {
+    method: 'POST',
+    body: JSON.stringify({ question, history, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  }),
+  reflection: (period, date) => request(`/memory/reflections${qs({ period, date, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
+  generateReflection: (period, date) => request('/memory/reflections/generate', {
+    method: 'POST', body: JSON.stringify({ period, date, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  }),
+  chapters: () => request('/memory/chapters'),
+  chapter: (id, page = 1) => request(`/memory/chapters/${id}?page=${page}`),
+  createChapter: (data) => request('/memory/chapters', { method: 'POST', body: JSON.stringify(data) }),
+  updateChapter: (id, data) => request(`/memory/chapters/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  chapterMemories: (id, data) => request(`/memory/chapters/${id}/memories`, { method: 'POST', body: JSON.stringify(data) }),
+  deleteChapter: (id) => request(`/memory/chapters/${id}`, { method: 'DELETE' }),
+  chapterSuggestions: () => request('/memory/chapters/suggestions'),
+  graph: (params) => request(`/memory/graph${qs(params)}`),
+  numbers: () => request(`/memory/numbers${qs({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`),
+};
+
+// ── Future You & Thought Parking (/api/future-you) ───────────────────────────
+const tzName = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+export const futureYouApi = {
+  card: () => request('/future-you/card'),
+  choice: (choice) => request('/future-you/choice', { method: 'POST', body: JSON.stringify({ choice }) }),
+  settings: () => request('/future-you/settings'),
+  saveSettings: (patch) => request('/future-you/settings', { method: 'PUT', body: JSON.stringify(patch) }),
+  syncTimezone: () => request('/future-you/settings', { method: 'PUT', body: JSON.stringify({ timezone: tzName() }) }),
+  proof: (index = 0) => request(`/future-you/proof${qs({ index })}`),
+  approveProof: (before, after, index = 0) => request('/future-you/proof/approve', { method: 'POST', body: JSON.stringify({ before, after, index }) }),
+  hideProof: (memoryId) => request('/future-you/proof/hide', { method: 'POST', body: JSON.stringify({ memoryId }) }),
+  hiddenProof: () => request('/future-you/proof/hidden'),
+  unhideProof: (memoryId) => request(`/future-you/proof/hidden/${memoryId}`, { method: 'DELETE' }),
+  park: (body) => request('/future-you/parked', { method: 'POST', body: JSON.stringify(body) }),
+  parked: (params) => request(`/future-you/parked${qs(params)}`),
+  thought: (id) => request(`/future-you/parked/${id}`),
+  updateThought: (id, body) => request(`/future-you/parked/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  releaseThought: (id) => request(`/future-you/parked/${id}/release`, { method: 'POST' }),
+  deleteThought: (id) => request(`/future-you/parked/${id}`, { method: 'DELETE' }),
+  startSession: (body) => request('/future-you/sessions', { method: 'POST', body: JSON.stringify(body) }),
+  activeSession: () => request('/future-you/sessions/active'),
+  endSession: (id, reason) => request(`/future-you/sessions/${id}/end`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  checkIn: (id, body) => request(`/future-you/sessions/${id}/checkin`, { method: 'POST', body: JSON.stringify(body) }),
+  notifications: () => request('/future-you/notifications'),
+  markSeen: () => request('/future-you/notifications/seen', { method: 'POST' }),
+}

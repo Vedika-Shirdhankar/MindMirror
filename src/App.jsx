@@ -23,6 +23,10 @@ import AnchorSpace from './pages/AnchorSpace.jsx'
 import Auth from './pages/Auth.jsx'
 import Onboarding from './pages/Onboarding.jsx'
 import JournalStudio from './pages/JournalStudio.jsx'
+import DayFrame from './pages/DayFrame.jsx'
+import Memory from './pages/Memory.jsx'
+import FutureYou from './pages/FutureYou.jsx'
+import { MemoryViewerProvider } from './memory/MemoryShared.jsx'
 import { AuthProvider, useAuth } from './lib/AuthContext.jsx'
 
 function ProtectedShell() {
@@ -64,11 +68,15 @@ function ProtectedShell() {
 
   return (
     <Layout user={user}>
+      <MemoryViewerProvider>
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/companion" element={<Companion />} />
         <Route path="/journal" element={<Journal />} />
         <Route path="/journal-studio" element={<JournalStudio />} />
+        <Route path="/dayframe" element={<DayFrame />} />
+        <Route path="/memory" element={<Memory />} />
+        <Route path="/future-you/*" element={<FutureYou />} />
         <Route path="/anchor" element={<AnchorSpace />} /> {/* <-- 2. ROUTE ADDED */}
         <Route path="/videos" element={<VideoReflections />} />
         <Route path="/timeline" element={<Timeline />} />
@@ -88,6 +96,7 @@ function ProtectedShell() {
         <Route path="/why" element={<About />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </MemoryViewerProvider>
     </Layout>
   )
 }

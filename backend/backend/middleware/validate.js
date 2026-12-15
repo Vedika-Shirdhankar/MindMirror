@@ -15,7 +15,7 @@ function validate(schema, source = 'body') {
       next();
     } catch (err) {
       if (err instanceof ZodError) {
-        const errors = err.errors.map((e) => ({
+        const errors = (err.issues || err.errors || []).map((e) => ({ // zod v4 renamed .errors → .issues
           field: e.path.join('.'),
           message: e.message,
         }));

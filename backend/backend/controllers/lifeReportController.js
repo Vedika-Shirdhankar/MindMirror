@@ -19,7 +19,7 @@ async function getLifeReport(req, res, next) {
 
     // Gather all data sources in parallel
     const [entries, videos, futureLetters, chatObj, actionMemories] = await Promise.all([
-      JournalEntry.find({ user: req.userId }).sort({ date: 1 }).lean(),
+      JournalEntry.find({ user: req.userId }).sort({ date: 1 }).then((docs) => docs.map((d) => d.toObject({ getters: true }))),
       VideoReflection.find({ user: req.userId }).sort({ createdAt: 1 }).lean(),
       FutureLetter.find({ user: req.userId }).sort({ date: 1 }).lean(),
       Chat.findOne({ user: req.userId }).lean(),

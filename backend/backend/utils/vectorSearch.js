@@ -15,6 +15,13 @@
 
 const mongoose = require('mongoose');
 const { cosineSimilarity } = require('./embeddings');
+const { decrypt } = require('./encryption');
+
+// aggregate() and .lean() bypass schema getters, so encrypted fields must be decrypted here.
+function decryptEntryFields(e) {
+  if (!e) return e;
+  return { ...e, text: decrypt(e.text), summary: decrypt(e.summary), resolvedNote: decrypt(e.resolvedNote) };
+}
 
 const VECTOR_INDEX_NAME = 'journal_vector_index';
 
@@ -55,6 +62,9 @@ async function vectorSearchAtlas(JournalEntry, { embedding, userId, excludeEntry
         queryVector: embedding,
         numCandidates: 100,
         limit: limit + 1, // +1 in case the source entry itself comes back, filtered below
+        // Pre-filter by owner (the index defines 'user' as a filter field) so other users'
+        // vectors can never crowd this user's entries out of the top-K.
+        filter: { user: userObjectId },
       },
     },
     {
@@ -79,7 +89,7 @@ async function vectorSearchAtlas(JournalEntry, { embedding, userId, excludeEntry
 
   const filtered = results.filter(r => String(r._id) !== String(excludeEntryId)).slice(0, limit);
 
-  return filtered.map(r => ({ entry: r, score: r.score }));
+  return filtered.map(r => ({ entry: decryptEntryFields(r), score: r.score }));
 }
 
 /**
@@ -106,7 +116,7 @@ async function cosineSimilarityFallback(JournalEntry, { embedding, userId, exclu
   // caller never needs the raw vector back.
   return scored.map(({ entry, score }) => {
     const { embedding: _omit, ...rest } = entry;
-    return { entry: rest, score };
+    return { entry: decryptEntryFields(rest), score };
   });
 }
 
@@ -141,4 +151,5 @@ async function findSimilarVideos(VideoReflection, { embedding, userId, limit = 3
   }
 }
 
-module.exports = { findSimilarEntries, findSimilarVideos, VECTOR_INDEX_NAME };
+module.exports = {
+  decryptEntryFields, findSimilarEntries, findSimilarVideos, VECTOR_INDEX_NAME };

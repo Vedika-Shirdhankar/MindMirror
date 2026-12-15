@@ -155,4 +155,7 @@ module.exports = {
   encrypt,
   decrypt,
   isEncrypted,
+  // Exposed for binary (file) encryption — see utils/fileEncryption.js (DayFrame images)
+  getEncryptionKey,
+  getCandidateKeys,
 };

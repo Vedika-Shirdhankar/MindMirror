@@ -82,6 +82,10 @@ const journalEntrySchema = new mongoose.Schema(
     embedding: { type: [Number], select: false },
 
     date: { type: Date, default: Date.now },
+
+    // ── Origin of the entry. 'dayframe' = mirrored from a verified handwritten DayFrame page ──
+    source: { type: String, enum: ['journal', 'dayframe'], default: 'journal' },
+    dayFrameEntry: { type: mongoose.Schema.Types.ObjectId, ref: 'DayFrameEntry', default: null },
   },
   {
     timestamps: true,

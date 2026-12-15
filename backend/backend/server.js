@@ -38,6 +38,9 @@ const anchorRoutes = require('./routes/anchorRoutes');
 const voiceRoutes = require('./routes/voiceRoutes');
 const futureSelfRoutes = require('./routes/futureSelfRoutes');
 const studioRoutes = require('./routes/studioRoutes');
+const dayframeRoutes = require('./routes/dayframeRoutes');
+const memoryRoutes = require('./routes/memoryRoutes');
+const futureYouRoutes = require('./routes/futureYouRoutes');
 
 const app = express();
 
@@ -130,6 +133,9 @@ app.use('/api/anchor', anchorRoutes);
 app.use('/api/voice', voiceRoutes);
 app.use('/api/future-self', futureSelfRoutes);
 app.use('/api/journal-studio', studioRoutes);
+app.use('/api/dayframe', dayframeRoutes);
+app.use('/api/memory', memoryRoutes);
+app.use('/api/future-you', futureYouRoutes);
 // Bhashini route removed
 
 // ─── 404 ──────────────────────────────────────────────────────────────────────

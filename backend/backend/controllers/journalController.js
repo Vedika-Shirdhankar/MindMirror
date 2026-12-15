@@ -78,7 +78,7 @@ async function createEntry(req, res, next) {
     const previousEntries = await JournalEntry.find({ user: req.userId, _id: { $ne: entry._id } })
       .sort({ date: -1 })
       .limit(15)
-      .lean();
+      .then((docs) => docs.map((d) => d.toObject({ getters: true }))); // decrypted (lean() would pass ciphertext to Gemini)
 
     // ── 2. PARALLEL AI / ML PROCESSING ──
     // 2a. DistilBERT text pattern signal (FastAPI microservice)
@@ -191,7 +191,8 @@ async function createEntry(req, res, next) {
 
     if (isCrisisSignal) {
       const FutureSelfMessage = require('../models/FutureSelfMessage');
-      const futureSelf = await FutureSelfMessage.findOne({ user: req.userId }).lean();
+      const futureSelfDoc = await FutureSelfMessage.findOne({ user: req.userId });
+      const futureSelf = futureSelfDoc ? futureSelfDoc.toObject({ getters: true }) : null;
 
       responseBody.support = {
         ...CRISIS_RESOURCES,
@@ -356,7 +357,7 @@ async function semanticSearch(req, res, next) {
 
     // 2. Fetch all entries for this user
     const entries = await JournalEntry.find({ user: req.userId })
-      .select('+embedding text date themes mood_score mood summary sentiment resolved resolvedNote')
+      .select('+embedding text date themes mood_score mood summary sentiment resolved resolvedNote source dayFrameEntry')
       .sort({ date: -1 })
       .lean();
 
@@ -419,6 +420,8 @@ async function semanticSearch(req, res, next) {
         sentiment: e.sentiment,
         resolved: e.resolved,
         resolvedNote: plainResolvedNote,
+        source: e.source || 'journal',
+        dayFrameEntry: e.dayFrameEntry || null,
         score: Math.round(compositeScore * 1000) / 1000,
         semanticScore: Math.round(semanticScore * 1000) / 1000,
         keywordScore: Math.round(keywordScore * 1000) / 1000,
