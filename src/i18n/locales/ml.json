@@ -65,7 +65,7 @@
       "today": "ഇന്ന്",
       "yesterday": "ഇന്നലെ"
     },
-    "journal": {
+    "journal": {"moodToggle":"Add how intense it feels (optional)","moodLabel":"How intense it feels, 1 calm to 10 very distressed","moodLow":"1 calm","moodHigh":"10 very distressed",
       "title": "ഡയറി",
       "subtitle": "നിങ്ങൾ അനുഭവിക്കുന്നത് പ്രോസസ്സ് ചെയ്യാൻ ഒരു ശാന്തമായ ഇടം.",
       "newEntry": "പുതിയ എൻട്രി",

@@ -317,6 +317,9 @@ export default function Journal() {
   const [entryDate, setEntryDate] = useState(null)
   const [text, setText] = useState('')
   const [coping, setCoping] = useState([])
+  // Optional mood, same distress scale as the mood calendar (1 calm – 10 very distressed).
+  // null = not given: nothing is sent.
+  const [mood, setMood] = useState(null)
   const [saving, setSaving] = useState(false)
   const [lastSupport, setLastSupport] = useState(null)
   const [showSafetyModal, setShowSafetyModal] = useState(false)
@@ -411,6 +414,7 @@ export default function Journal() {
       const { entry, recommendedVideos, aiError, support } = await api.addEntry({
         text: text.trim(),
         copingUsed: coping,
+        mood: mood ?? undefined,
         // If navigated here with a specific date (e.g. from Smart Mood Calendar), use it
         date: entryDate || undefined,
       })
@@ -423,6 +427,7 @@ export default function Journal() {
       }
       setText('')
       setCoping([])
+      setMood(null)
       setEntryDate(null)
       setWriting(false)
       localStorage.removeItem(DRAFT_KEY)
@@ -437,6 +442,7 @@ export default function Journal() {
     setWriting(false)
     setText('')
     setCoping([])
+    setMood(null)
     setEntryDate(null)
     localStorage.removeItem(DRAFT_KEY)
   }
@@ -589,6 +595,24 @@ export default function Journal() {
             <span className="text-[10px] text-text/30">
               {text.trim() ? `${text.trim().split(/\s+/).length} words · ${text.length} characters` : "Start typing whenever you're ready"}
             </span>
+          </div>
+
+          <div className="mb-5">
+            <label className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-text/50 min-h-[32px] cursor-pointer">
+              <input type="checkbox" checked={mood != null} onChange={e => setMood(e.target.checked ? 5 : null)} />
+              {t('journal.moodToggle')}
+            </label>
+            {mood != null && (
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <span className="text-xs text-text/50">{t('journal.moodLow')}</span>
+                <input type="range" min="1" max="10" step="1" value={mood}
+                  onChange={e => setMood(Number(e.target.value))}
+                  aria-label={t('journal.moodLabel')} aria-valuetext={`${mood} / 10`}
+                  className="flex-1 min-w-[140px] accent-primary" />
+                <span className="text-xs text-text/50">{t('journal.moodHigh')}</span>
+                <span className="text-sm font-semibold text-primary w-12 text-right">{mood}/10</span>
+              </div>
+            )}
           </div>
 
           <div className="mb-5">

@@ -30,7 +30,7 @@
       "send": "அனுப்பு", "edit": "திருத்து", "update": "புதுப்பி", "confirm": "உறுதிசெய்",
       "yes": "ஆம்", "no": "இல்லை", "or": "அல்லது", "today": "இன்று", "yesterday": "நேற்று"
     },
-    "journal": {
+    "journal": {"moodToggle":"Add how intense it feels (optional)","moodLabel":"How intense it feels, 1 calm to 10 very distressed","moodLow":"1 calm","moodHigh":"10 very distressed",
       "title": "நாட்குறிப்பு", "subtitle": "நீங்கள் சுமப்பதை செயலாக்க ஒரு அமைதியான இடம்.",
       "newEntry": "புதிய பதிவு", "placeholder": "இன்று என்ன கடினமாக இருக்கிறது? சுதந்திரமாக எழுதுங்கள்…",
       "howAreYou": "இப்போது எப்படி உணர்கிறீர்கள்?", "copingLabel": "சமாளிக்க என்ன செய்கிறீர்கள்?",

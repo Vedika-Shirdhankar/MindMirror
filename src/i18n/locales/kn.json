@@ -65,7 +65,7 @@
       "today": "ಇಂದು",
       "yesterday": "ನಿನ್ನೆ"
     },
-    "journal": {
+    "journal": {"moodToggle":"Add how intense it feels (optional)","moodLabel":"How intense it feels, 1 calm to 10 very distressed","moodLow":"1 calm","moodHigh":"10 very distressed",
       "title": "ದಿನಚರಿ",
       "subtitle": "ನೀವು ಹೊತ್ತಿರುವುದನ್ನು ಪ್ರಕ್ರಿಯೆ ಮಾಡಲು ಶಾಂತ ಸ್ಥಳ.",
       "newEntry": "ಹೊಸ ನಮೂದು",

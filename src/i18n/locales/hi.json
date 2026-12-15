@@ -30,7 +30,7 @@
       "send": "भेजें", "edit": "संपादित करें", "update": "अपडेट करें", "confirm": "पुष्टि करें",
       "yes": "हाँ", "no": "नहीं", "or": "या", "today": "आज", "yesterday": "कल"
     },
-    "journal": {
+    "journal": {"moodToggle":"Add how intense it feels (optional)","moodLabel":"How intense it feels, 1 calm to 10 very distressed","moodLow":"1 calm","moodHigh":"10 very distressed",
       "title": "डायरी", "subtitle": "जो आप लिए चल रहे हैं उसे संसाधित करने की एक शांत जगह।",
       "newEntry": "नई प्रविष्टि", "placeholder": "आज क्या भारी लग रहा है? स्वतंत्र रूप से लिखें…",
       "howAreYou": "अभी कैसा महसूस हो रहा है?", "copingLabel": "सामना करने के लिए क्या कर रहे हैं?",

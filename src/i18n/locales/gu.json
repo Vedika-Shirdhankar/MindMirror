@@ -65,7 +65,7 @@
       "today": "આજે",
       "yesterday": "ગઈકાલે"
     },
-    "journal": {
+    "journal": {"moodToggle":"Add how intense it feels (optional)","moodLabel":"How intense it feels, 1 calm to 10 very distressed","moodLow":"1 calm","moodHigh":"10 very distressed",
       "title": "ડાયરી",
       "subtitle": "તમે જે વહન કરી રહ્યા છો તેના પર પ્રક્રિયા કરવા માટે એક શાંત જગ્યા.",
       "newEntry": "નવી એન્ટ્રી",

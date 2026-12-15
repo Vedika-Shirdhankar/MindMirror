@@ -65,7 +65,7 @@
       "today": "ਅੱਜ",
       "yesterday": "ਕੱਲ੍ਹ"
     },
-    "journal": {
+    "journal": {"moodToggle":"Add how intense it feels (optional)","moodLabel":"How intense it feels, 1 calm to 10 very distressed","moodLow":"1 calm","moodHigh":"10 very distressed",
       "title": "ਡਾਇਰੀ",
       "subtitle": "ਤੁਸੀਂ ਜੋ ਮਹਿਸੂਸ ਕਰ ਰਹੇ ਹੋ, ਉਸਨੂੰ ਸਮਝਣ ਲਈ ਇੱਕ ਸ਼ਾਂਤ ਥਾਂ।",
       "newEntry": "ਨਵੀਂ ਐਂਟਰੀ",

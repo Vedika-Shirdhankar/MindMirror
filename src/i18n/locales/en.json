@@ -65,7 +65,7 @@
       "today": "Today",
       "yesterday": "Yesterday"
     },
-    "journal": {
+    "journal": {"moodToggle":"Add how intense it feels (optional)","moodLabel":"How intense it feels, 1 calm to 10 very distressed","moodLow":"1 calm","moodHigh":"10 very distressed",
       "title": "Journal",
       "subtitle": "A quiet space to process what you're carrying.",
       "newEntry": "New Entry",
