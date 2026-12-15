@@ -151,7 +151,7 @@ export default function Dashboard() {
   const shortcuts = [
     { icon: Wind, label: 'Breathe & ground', desc: 'A guided moment to settle your body', color: '#EF9F27', to: '/mind-games?game=anxiety-monster' },
     { icon: Flower2, label: 'Gratitude Garden', desc: 'Notice something good, however small', color: '#5DCAA5', to: '/mind-games?game=gratitude-garden' },
-    { icon: NotebookPen, label: 'Write a reflection', desc: 'Pour out whatever is on your mind', color: '#7F77DD', to: '/journal' },
+    { icon: NotebookPen, label: 'Write a reflection', desc: 'Pour out whatever is on your mind', color: '#7F77DD', to: '/write/journal' },
     { icon: Gamepad2, label: 'Mind Games', desc: 'Two-minute resets for a racing mind', color: '#D4537E', to: '/mind-games' },
   ]
 
@@ -230,9 +230,9 @@ export default function Dashboard() {
           <p className="text-xs text-text/45 mt-1">{t('journal.placeholder', "What's weighing on you today? Write freely…")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={() => navigate('/journal')} className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/8 text-primary" aria-label="Write a journal entry"><NotebookPen size={15} /></button>
-          <button onClick={() => navigate('/videos')} className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/8 text-primary" aria-label="Record a video reflection"><Video size={15} /></button>
-          <button onClick={() => navigate('/journal')} className="inline-flex items-center gap-2 rounded-full bg-primary text-white text-xs font-semibold px-5 py-3 hover:-translate-y-0.5 transition-transform">Start Journaling <ArrowRight size={14} /></button>
+          <button onClick={() => navigate('/write/journal')} className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/8 text-primary" aria-label="Write a journal entry"><NotebookPen size={15} /></button>
+          <button onClick={() => navigate('/write/record')} className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary/8 text-primary" aria-label="Record a video reflection"><Video size={15} /></button>
+          <button onClick={() => navigate('/write/journal')} className="inline-flex items-center gap-2 rounded-full bg-primary text-white text-xs font-semibold px-5 py-3 hover:-translate-y-0.5 transition-transform">Start Journaling <ArrowRight size={14} /></button>
         </div>
       </div>
 
@@ -260,7 +260,7 @@ export default function Dashboard() {
             <div className="fade-up">
               <p className="text-sm text-text/80 leading-relaxed mb-3">{MOOD_RESPONSES[pickedMood]}</p>
               <div className="flex gap-2">
-                <button onClick={() => navigate('/journal')} className="text-xs px-3.5 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90 transition-opacity">
+                <button onClick={() => navigate('/write/journal')} className="text-xs px-3.5 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90 transition-opacity">
                   Write more about it
                 </button>
                 <button onClick={() => setPickedMood(null)} className="text-xs px-3.5 py-2 rounded-xl border border-white/10 text-text/50 hover:text-text/80 transition-colors">
@@ -368,7 +368,7 @@ export default function Dashboard() {
       <CardShell className="mb-6">
         <div className="flex items-center justify-between mb-3">
           <p className="text-sm font-semibold text-text">{t('dashboard.recentEntries', 'Your recent reflections')}</p>
-          <button onClick={() => navigate('/journal')} className="text-xs text-primary flex items-center gap-1 hover:opacity-80 transition-opacity">
+          <button onClick={() => navigate('/write/journal')} className="text-xs text-primary flex items-center gap-1 hover:opacity-80 transition-opacity">
             View all <ArrowRight size={12} />
           </button>
         </div>
@@ -380,7 +380,7 @@ export default function Dashboard() {
         ) : recent.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-sm text-text/50 mb-3">{t('dashboard.noEntries')}</p>
-            <button onClick={() => navigate('/journal')} className="text-xs px-4 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90 transition-opacity">
+            <button onClick={() => navigate('/write/journal')} className="text-xs px-4 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90 transition-opacity">
               Write your first reflection
             </button>
           </div>
@@ -389,7 +389,7 @@ export default function Dashboard() {
             {recent.map(e => (
               <button
                 key={e._id}
-                onClick={() => navigate('/journal')}
+                onClick={() => navigate('/write/journal')}
                 className="memory-card text-left p-4 rounded-[18px]"
               >
                 <div className="flex items-center gap-2 mb-1">

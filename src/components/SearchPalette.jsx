@@ -116,7 +116,7 @@ export default function SearchPalette({ isOpen, onClose }) {
 
   const handleSelect = (entryId) => {
     onClose()
-    navigate('/journal', { state: { highlightEntryId: entryId } })
+    navigate('/write/journal', { state: { highlightEntryId: entryId } })
   }
 
   const handleSuggestionClick = (text) => {

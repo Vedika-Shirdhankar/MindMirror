@@ -171,7 +171,7 @@ export default function FutureYouCard() {
         <div className="flex flex-col gap-2">
           <p className="text-sm" style={muted}>Okay. If you want to write it out instead of replaying it, your journal is here.</p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="soft" onClick={() => navigate('/journal')}>Write it in my journal</Button>
+            <Button variant="soft" onClick={() => navigate('/write/journal')}>Write it in my journal</Button>
             <Button variant="ghost" onClick={() => setChoice('park')}>Actually, park it</Button>
           </div>
         </div>

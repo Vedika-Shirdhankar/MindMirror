@@ -228,7 +228,7 @@ export default function EntryDetail({ entry, onBack, onEdit, onDeleted, onUpdate
           )}
           {entry.linkedJournalEntry && (
             <p className="text-xs" style={{ color: 'var(--color-text-faint)' }}>
-              This entry also appears in your <Link to="/timeline" className="underline">Timeline</Link>, <Link to="/journal" className="underline">Journal</Link> and Smart Calendar.
+              This entry also appears in your <Link to="/timeline" className="underline">Timeline</Link>, <Link to="/write/journal" className="underline">Journal</Link> and Smart Calendar.
             </p>
           )}
           {error && <p className="text-sm" style={{ color: '#B4413C' }}>{error}</p>}

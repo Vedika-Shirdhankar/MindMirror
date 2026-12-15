@@ -12,6 +12,15 @@ import { useTranslation } from 'react-i18next'
 import AmbientScene from './AmbientScene.jsx'
 import SearchPalette from './SearchPalette.jsx'
 
+// Journal and Journal Studio share the path /write/journal; ?mode=styled tells them apart.
+const isStyled = (loc) => new URLSearchParams(loc.search).get('mode') === 'styled'
+
+// Items with a `match` decide for themselves whether they are the current page
+// (NavLink alone only compares paths). Returns props for NavLink.
+const activeProps = (item, location) => item.match
+  ? { 'aria-current': item.match(location) ? 'page' : 'false', isCurrent: () => item.match(location) }
+  : { 'aria-current': 'page', isCurrent: (isActive) => isActive }
+
 export default function Layout({ children, user }) {
   const { logout } = useAuth()
   const { t } = useTranslation()
@@ -33,15 +42,15 @@ export default function Layout({ children, user }) {
   const navItems = [
     { to: '/',                 icon: Home,          label: t('nav.dashboard'), tagline: t('nav.dashboardTagline') },
     { to: '/companion',          icon: MessageCircle, label: t('nav.companion'), tagline: t('nav.companionTagline') },
-    { to: '/journal',            icon: BookOpen,      label: t('nav.journal'), tagline: t('nav.journalTagline') },
-    { to: '/journal-studio',     icon: PenSquare,     label: 'Journal Studio', tagline: 'Creative journaling with stickers' },
-    { to: '/dayframe',           icon: NotebookPen,   label: 'DayFrame',       tagline: 'Handwritten daily journal' },
+    { to: '/write/journal',      icon: BookOpen,      label: t('nav.journal'), tagline: t('nav.journalTagline'), match: (loc) => loc.pathname === '/write/journal' && !isStyled(loc) },
+    { to: '/write/journal?mode=styled', icon: PenSquare, label: 'Journal Studio', tagline: 'Creative journaling with stickers', match: (loc) => loc.pathname === '/write/journal' && isStyled(loc) },
+    { to: '/write/daily',        icon: NotebookPen,   label: 'DayFrame',       tagline: 'Handwritten daily journal' },
     { to: '/future-you',         icon: Compass,       label: 'Future You',     tagline: "Stuck in the past? Park it and study" },
     { to: '/memory',             icon: Brain,         label: 'Memory',         tagline: 'Talk to your past, chapters, graph' },
     { to: '/anchor',             icon: Anchor,        label: t('nav.anchor'), tagline: t('nav.anchorTagline') }, 
     { to: '/life-report',        icon: Sparkles,      label: t('nav.lifeReport'), tagline: t('nav.lifeReportTagline') },
     { to: '/letter-from-mirror', icon: Scroll,        label: t('nav.letterFromMirror'), tagline: t('nav.letterFromMirrorTagline') },
-    { to: '/videos',             icon: Video,         label: t('nav.videos'), tagline: t('nav.videosTagline') },
+    { to: '/write/record',       icon: Video,         label: t('nav.videos'), tagline: t('nav.videosTagline') },
     { to: '/timeline',           icon: Clock,         label: t('nav.timeline'), tagline: t('nav.timelineTagline') },
     { to: '/patterns',           icon: BarChart2,     label: t('nav.patterns'), tagline: t('nav.patternsTagline') },
     { to: '/growth',             icon: TrendingUp,    label: t('nav.growth'), tagline: t('nav.growthTagline') },
@@ -56,7 +65,7 @@ export default function Layout({ children, user }) {
   const byPath = Object.fromEntries(navItems.map(item => [item.to, item]))
   const navGroups = [
     { id: 'home',       heading: null,                         paths: ['/'] },
-    { id: 'write',      heading: t('nav.sectionWrite'),        paths: ['/journal', '/journal-studio', '/dayframe', '/videos'] },
+    { id: 'write',      heading: t('nav.sectionWrite'),        paths: ['/write/journal', '/write/journal?mode=styled', '/write/daily', '/write/record'] },
     { id: 'companion',  heading: t('nav.sectionCompanion'),    paths: ['/companion', '/thought-ladder', '/anchor', '/mind-games'] },
     { id: 'future-you', heading: t('nav.sectionFutureYou'),    paths: ['/future-you', '/letters'] },
     { id: 'memory',     heading: t('nav.sectionMemory'),       paths: ['/memory', '/timeline'] },
@@ -108,14 +117,15 @@ export default function Layout({ children, user }) {
                   {heading}
                 </h2>
               )}
-          {items.map(({ to, icon: Icon, label, tagline }) => (
+          {items.map((item) => { const { to, icon: Icon, label, tagline } = item; const { isCurrent, ...aria } = activeProps(item, location); return (
             <NavLink
               key={to}
               to={to}
               end={to === '/'}
+              {...aria}
               className={({ isActive }) =>
                 `group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 ${
-                  isActive
+                  isCurrent(isActive)
                     ? 'font-semibold bg-primary/15 text-primary border border-primary/25 shadow-md shadow-primary/5'
                     : 'text-text/70 hover:text-text hover:bg-primary/5'
                 }`
@@ -127,7 +137,7 @@ export default function Layout({ children, user }) {
                 <div className="text-[10px] text-text/40 font-normal truncate mt-0.5">{tagline}</div>
               </div>
             </NavLink>
-          ))}
+          )})}
             </div>
           ))}
         </nav>
@@ -225,12 +235,12 @@ export default function Layout({ children, user }) {
       <SearchPalette isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       <nav className="mobile-nav" aria-label="Mobile navigation">
-        {navItems.map(({ to, icon: Icon, label }) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'mobile-nav-link active' : 'mobile-nav-link'}>
+        {navItems.map((item) => { const { to, icon: Icon, label } = item; const { isCurrent, ...aria } = activeProps(item, location); return (
+          <NavLink key={to} to={to} end={to === '/'} {...aria} className={({ isActive }) => isCurrent(isActive) ? 'mobile-nav-link active' : 'mobile-nav-link'}>
             <Icon size={17} />
             <span>{label}</span>
           </NavLink>
-        ))}
+        )})}
       </nav>
     </div>
   )

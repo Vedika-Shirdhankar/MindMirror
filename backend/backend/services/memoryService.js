@@ -229,10 +229,10 @@ async function syncUserMemories(userId, { force = false, now = Date.now() } = {}
 // ─── Hydration (read original content on demand) ──────────────────────────────
 
 const OPEN_URL = {
-  journal: () => '/journal',
-  dayframe: (m) => (m.refId ? `/dayframe?entry=${m.refId}` : '/dayframe'),
-  video: () => '/videos',
-  studio: () => '/journal-studio',
+  journal: () => '/write/journal',
+  dayframe: (m) => (m.refId ? `/write/daily?entry=${m.refId}` : '/write/daily'),
+  video: () => '/write/record',
+  studio: () => '/write/journal?mode=styled',
 };
 const SOURCE_LABEL = { journal: 'Journal', dayframe: 'DayFrame (handwritten)', video: 'Video reflection', studio: 'Journal Studio' };
 

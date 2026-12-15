@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Companion from './pages/Companion.jsx'
@@ -28,6 +28,22 @@ import Memory from './pages/Memory.jsx'
 import FutureYou from './pages/FutureYou.jsx'
 import { MemoryViewerProvider } from './memory/MemoryShared.jsx'
 import { AuthProvider, useAuth } from './lib/AuthContext.jsx'
+
+// Redirect an old URL to its new home, keeping the query string and hash.
+// `add` sets extra query params (e.g. mode=styled) on top of the existing ones.
+function RedirectKeepQuery({ to, add = {} }) {
+  const { search, hash, state } = useLocation()
+  const params = new URLSearchParams(search)
+  Object.entries(add).forEach(([k, v]) => params.set(k, v))
+  const qs = params.toString()
+  return <Navigate to={`${to}${qs ? `?${qs}` : ''}${hash}`} state={state} replace />
+}
+
+// /write/journal shows Journal; /write/journal?mode=styled shows the existing Journal Studio page.
+function JournalRoute() {
+  const [params] = useSearchParams()
+  return params.get('mode') === 'styled' ? <JournalStudio /> : <Journal />
+}
 
 function ProtectedShell() {
   const { user, loading } = useAuth()
@@ -72,13 +88,17 @@ function ProtectedShell() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/companion" element={<Companion />} />
-        <Route path="/journal" element={<Journal />} />
-        <Route path="/journal-studio" element={<JournalStudio />} />
-        <Route path="/dayframe" element={<DayFrame />} />
+        {/* Write section (step 1b). Old URLs redirect, keeping ?query and #hash. */}
+        <Route path="/write/daily" element={<DayFrame />} />
+        <Route path="/write/journal" element={<JournalRoute />} />
+        <Route path="/write/record" element={<VideoReflections />} />
+        <Route path="/dayframe" element={<RedirectKeepQuery to="/write/daily" />} />
+        <Route path="/journal" element={<RedirectKeepQuery to="/write/journal" />} />
+        <Route path="/journal-studio" element={<RedirectKeepQuery to="/write/journal" add={{ mode: 'styled' }} />} />
+        <Route path="/videos" element={<RedirectKeepQuery to="/write/record" />} />
         <Route path="/memory" element={<Memory />} />
         <Route path="/future-you/*" element={<FutureYou />} />
         <Route path="/anchor" element={<AnchorSpace />} /> {/* <-- 2. ROUTE ADDED */}
-        <Route path="/videos" element={<VideoReflections />} />
         <Route path="/timeline" element={<Timeline />} />
         <Route path="/patterns" element={<Patterns />} />
         <Route path="/growth" element={<Growth />} />

@@ -127,7 +127,7 @@ export default function DailyJournalModal({
                       </div>
                       {entry.source === 'dayframe' && entry.dayFrameEntry ? (
                         <Link
-                          to={`/dayframe?entry=${entry.dayFrameEntry}`}
+                          to={`/write/daily?entry=${entry.dayFrameEntry}`}
                           className="text-[11px] px-2 py-0.5 rounded-full bg-white/70 border border-black/5 text-text/70 hover:text-text"
                           title="Open the original handwritten page in DayFrame"
                         >

@@ -139,7 +139,7 @@ describe('Unified memory index', () => {
     await memoryService.syncUserMemories(alice._id, { force: true });
     const res = await request(app).get(`/api/memory/items/dayframe/${mirror._id}`).set('Authorization', auth(alice));
     expect(res.status).toBe(200);
-    expect(res.body.memory).toMatchObject({ sourceType: 'dayframe', verification: 'user-verified', openUrl: `/dayframe?entry=${df._id}` });
+    expect(res.body.memory).toMatchObject({ sourceType: 'dayframe', verification: 'user-verified', openUrl: `/write/daily?entry=${df._id}` });
     expect(res.body.memory.signals).toMatchObject({ hasGoals: true, activities: ['mock interview', 'gym'], selfMood: { scale: 'rating5', value: 4 } });
   });
 });
