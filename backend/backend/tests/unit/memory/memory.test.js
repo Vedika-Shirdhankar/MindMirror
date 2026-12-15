@@ -144,6 +144,56 @@ describe('Unified memory index', () => {
   });
 });
 
+describe('No-AI listing (Past Entries, ?noAi=1)', () => {
+  test('lists every source without generating any embedding', async () => {
+    const res = await request(app).get('/api/memory/items?noAi=1&limit=50').set('Authorization', auth(alice));
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(7);
+    expect(embeddings.generateEmbedding).not.toHaveBeenCalled();
+    expect(executeWithFallback).not.toHaveBeenCalled();
+    // Rows that need a vector are left for the next normal sync.
+    const missing = [...stores[0].values()].filter((m) => m.embeddingStatus === 'missing').map((m) => m.sourceType).sort();
+    expect(missing).toEqual(['studio', 'video']);
+  });
+
+  test('a new entry appears straight away, still with no AI call', async () => {
+    await request(app).get('/api/memory/items?noAi=1').set('Authorization', auth(alice));
+    await journal(alice, '2026-03-25', 'A brand new entry written just now.');
+    const res = await request(app).get('/api/memory/items?noAi=1&limit=50').set('Authorization', auth(alice));
+    expect(res.body.items[0].title).toMatch(/brand new entry/);
+    expect(embeddings.generateEmbedding).not.toHaveBeenCalled();
+  });
+
+  test('a normal sync afterwards fills in the missing embeddings', async () => {
+    await request(app).get('/api/memory/items?noAi=1').set('Authorization', auth(alice));
+    const stats = await memoryService.syncUserMemories(alice._id);
+    expect(stats.embedded).toBe(2); // studio + video
+    expect([...stores[0].values()].every((m) => m.embeddingStatus === 'ready')).toBe(true);
+  });
+
+  test('without noAi the list still embeds as before', async () => {
+    await request(app).get('/api/memory/items').set('Authorization', auth(alice));
+    expect(embeddings.generateEmbedding).toHaveBeenCalledTimes(2);
+  });
+
+  test("filters by source and date, and never returns another user's entries", async () => {
+    const all = await request(app).get('/api/memory/items?noAi=1&limit=50').set('Authorization', auth(alice));
+    expect(JSON.stringify(all.body)).not.toMatch(/Bob/);
+    const bobs = await request(app).get('/api/memory/items?noAi=1').set('Authorization', auth(bob));
+    expect(bobs.body.total).toBe(1);
+    const studio = await request(app).get('/api/memory/items?noAi=1&sourceType=studio').set('Authorization', auth(alice));
+    expect(studio.body.items.map((i) => i.sourceType)).toEqual(['studio']);
+    expect(studio.body.items[0].signals.selfMood).toEqual({ scale: 'label', value: 'happy' });
+    const feb = await request(app).get('/api/memory/items?noAi=1&from=2026-02-01&to=2026-02-28').set('Authorization', auth(alice));
+    expect(feb.body.items.map((i) => i.date).sort()).toEqual(['2026-02-01', '2026-02-12']);
+  });
+
+  test('rejects an invalid noAi value', async () => {
+    const res = await request(app).get('/api/memory/items?noAi=maybe').set('Authorization', auth(alice));
+    expect(res.status).toBe(400);
+  });
+});
+
 describe('Temporal Memory Engine', () => {
   test('connects the Jan → Feb → Mar programming journey, not unrelated entries', async () => {
     const march = await idOf(alice, 'Completed 100');

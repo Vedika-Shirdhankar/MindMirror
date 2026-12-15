@@ -137,6 +137,7 @@ async function loadAllCandidates(userId) {
 
 const inflight = new Map();
 const lastSync = new Map();
+const lastLightSync = new Map(); // no-AI syncs (embed: false)
 
 function contentHashOf(c) {
   return hash(JSON.stringify([c.text.slice(0, MAX_TEXT), new Date(c.date).toISOString().slice(0, 10), [...c.categories].sort(), c.activities, c.selfMood, c.verification]));
@@ -147,10 +148,24 @@ function contentHashOf(c) {
  * unchanged records (same contentHash) are skipped, so nothing is re-processed twice.
  * Concurrent calls for the same user share one run.
  */
-async function syncUserMemories(userId, { force = false, now = Date.now() } = {}) {
+/**
+ * embed: false — update the index without any AI call (no embeddings are generated).
+ * Rows that still need a vector are marked 'missing'; the next normal sync fills them in.
+ * Used by pages that only list entries (Past Entries), so opening them never calls Gemini.
+ */
+async function syncUserMemories(userId, { force = false, now = Date.now(), embed = true } = {}) {
   const key = String(userId);
-  if (inflight.has(key)) return inflight.get(key);
-  if (!force && lastSync.has(key) && now - lastSync.get(key) < SYNC_MIN_INTERVAL_MS) {
+  if (inflight.has(key)) {
+    const running = inflight.get(key);
+    // A no-AI run can't stand in for a full one: wait for it, then run the full sync.
+    if (embed && running.noAi) {
+      await running.catch(() => {});
+      return syncUserMemories(userId, { force, now, embed });
+    }
+    return running;
+  }
+  const last = embed ? lastSync.get(key) : Math.max(lastSync.get(key) || 0, lastLightSync.get(key) || 0);
+  if (!force && last && now - last < SYNC_MIN_INTERVAL_MS) {
     return { skipped: true, reason: 'recently-synced' };
   }
   const run = (async () => {
@@ -159,7 +174,7 @@ async function syncUserMemories(userId, { force = false, now = Date.now() } = {}
     const existing = await MemoryIndex.find({ user: userId }).select('+embedding');
     const byKey = new Map(existing.map((m) => [`${m.sourceType}:${m.sourceId}`, m]));
     const seen = new Set();
-    let embedBudget = getApiKeys().length ? MAX_NEW_EMBEDDINGS_PER_SYNC : 0;
+    let embedBudget = embed && getApiKeys().length ? MAX_NEW_EMBEDDINGS_PER_SYNC : 0;
 
     for (const c of candidates) {
       const k = `${c.sourceType}:${c.sourceId}`;
@@ -219,9 +234,11 @@ async function syncUserMemories(userId, { force = false, now = Date.now() } = {}
       await MemoryIndex.deleteMany({ user: userId, _id: { $in: stale.map((m) => m._id) } });
       stats.removed = stale.length;
     }
-    lastSync.set(key, now);
+    // Only a full sync counts for the full-sync throttle, so embeddings aren't delayed.
+    (embed ? lastSync : lastLightSync).set(key, now);
     return stats;
   })().finally(() => inflight.delete(key));
+  run.noAi = !embed;
   inflight.set(key, run);
   return run;
 }
@@ -303,7 +320,7 @@ function aiAllowed(memory, user) {
   return true;
 }
 
-function _resetSyncState() { inflight.clear(); lastSync.clear(); }
+function _resetSyncState() { inflight.clear(); lastSync.clear(); lastLightSync.clear(); }
 
 module.exports = {
   syncUserMemories,

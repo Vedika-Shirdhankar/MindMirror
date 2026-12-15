@@ -17,7 +17,8 @@ const ref = z.object({ sourceType: SOURCE, sourceId: objectId });
 const colour = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 const schemas = {
-  list: z.object({ from: ISO.optional(), to: ISO.optional(), sourceType: SOURCE.optional(), page, limit: z.coerce.number().int().min(1).max(50).default(20) }),
+  list: z.object({ from: ISO.optional(), to: ISO.optional(), sourceType: SOURCE.optional(), page, limit: z.coerce.number().int().min(1).max(50).default(20),
+    noAi: z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v === '1' || v === 'true') }),
   itemParams: z.object({ sourceType: SOURCE, sourceId: objectId }),
   connQuery: z.object({ explain: z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v === '1' || v === 'true') }),
   range: z.object({ from: ISO.optional(), to: ISO.optional() }),

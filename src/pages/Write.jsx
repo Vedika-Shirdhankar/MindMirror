@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { NotebookPen, BookOpen, Video, ArrowRight } from 'lucide-react'
 import { Card } from '../dayframe/components/ui.jsx'
 import { SECTIONS } from '../dayframe/template.js'
-import { getDayFrameEntries } from '../lib/api.js'
+import { getDayFrameEntries, memoryApi } from '../lib/api.js'
+import EntryTimeline from '../write/EntryTimeline.jsx'
 
 // Local calendar date as YYYY-MM-DD (DayFrame stores journalDate per calendar day).
 function localIsoDate(d = new Date()) {
@@ -80,6 +81,16 @@ export default function Write() {
     return () => { cancelled = true }
   }, [])
 
+  // Past entries preview: latest 4, from the Memory index without any AI call.
+  const [recent, setRecent] = useState({ status: 'loading', items: [] })
+  useEffect(() => {
+    let cancelled = false
+    memoryApi.items({ noAi: 1, limit: 4 })
+      .then((res) => { if (!cancelled) setRecent({ status: 'ready', items: res.items || [] }) })
+      .catch(() => { if (!cancelled) setRecent({ status: 'error', items: [] }) })
+    return () => { cancelled = true }
+  }, [])
+
   const total = SECTIONS.length
 
   return (
@@ -118,6 +129,19 @@ export default function Write() {
           <CardLink to="/write/record">{t('write.recordOpen')}</CardLink>
         </SectionCard>
       </div>
+
+      <section className="mt-12 max-w-2xl" aria-labelledby="write-recent">
+        <div className="flex items-center justify-between mb-5">
+          <h2 id="write-recent" className="text-xl font-semibold" style={{ color: 'var(--color-text)' }}>{t('pastEntries.title')}</h2>
+          <Link to="/write/entries" className="inline-flex items-center gap-1 text-sm min-h-[44px]" style={{ color: 'var(--color-primary)' }}>
+            {t('pastEntries.seeAll')} <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        </div>
+        {recent.status === 'loading' && <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('pastEntries.loading')}</p>}
+        {recent.status === 'error' && <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('pastEntries.error')}</p>}
+        {recent.status === 'ready' && recent.items.length === 0 && <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{t('pastEntries.empty')}</p>}
+        {recent.items.length > 0 && <EntryTimeline items={recent.items} />}
+      </section>
     </div>
   )
 }

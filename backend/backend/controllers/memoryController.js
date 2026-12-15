@@ -15,8 +15,8 @@ const httpError = (status, message) => Object.assign(new Error(message), { statu
 const loadUser = (id) => User.findById(id).select('aiConsent language');
 
 /** Keeps the index fresh before reads (throttled + deduplicated inside the service). */
-async function ensureSynced(userId) {
-  try { await memoryService.syncUserMemories(userId); } catch (e) { /* reads still work on the last good index */ }
+async function ensureSynced(userId, opts) {
+  try { await memoryService.syncUserMemories(userId, opts); } catch (e) { /* reads still work on the last good index */ }
 }
 
 // POST /api/memory/sync
@@ -24,10 +24,13 @@ async function sync(req, res, next) {
   try { res.json({ stats: await memoryService.syncUserMemories(req.userId, { force: true }) }); } catch (err) { next(err); }
 }
 
-// GET /api/memory/items?from&to&sourceType&page&limit
+// GET /api/memory/items?from&to&sourceType&page&limit&noAi
+// noAi=1: bring the index up to date without any AI call (used by Past Entries).
 async function listItems(req, res, next) {
   try {
-    await ensureSynced(req.userId);
+    // With noAi the first page always re-checks sources, so a just-written entry shows up;
+    // later pages (Load more) reuse that result.
+    await ensureSynced(req.userId, { embed: !req.query.noAi, force: Boolean(req.query.noAi) && req.query.page === 1 });
     const { from, to, sourceType, page, limit } = req.query;
     const all = await memoryService.listMemories(req.userId, { from, to, sourceType });
     const start = (page - 1) * limit;
