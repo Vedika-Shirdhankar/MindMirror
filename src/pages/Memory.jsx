@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import '@fontsource/fraunces/400.css'
 import '@fontsource/fraunces/600.css'
-import { MessageSquareText, Route, Sparkles, BookMarked, Network, BarChart3, RefreshCw } from 'lucide-react'
+import { MessageSquareText, Route, Sparkles, BookMarked, Network, BarChart3, RefreshCw, Clock } from 'lucide-react'
 import { memoryApi } from '../lib/api.js'
 import AskPast from '../memory/AskPast.jsx'
 import Journeys from '../memory/Journeys.jsx'
@@ -11,9 +11,13 @@ import ReflectionStudio from '../memory/ReflectionStudio.jsx'
 import LifeChapters from '../memory/LifeChapters.jsx'
 import MemoryGraph from '../memory/MemoryGraph.jsx'
 import LifeInNumbers from '../memory/LifeInNumbers.jsx'
+import Timeline from './Timeline.jsx'
 
 const TABS = [
   { id: 'ask', label: 'Talk to your past', icon: MessageSquareText, Comp: AskPast },
+  // The existing Timeline page (its old URL /timeline still works). It reads journal entries
+  // directly, so it doesn't wait for the memory sync.
+  { id: 'timeline', label: 'Timeline', icon: Clock, Comp: Timeline, noSyncWait: true },
   { id: 'journeys', label: 'Journeys', icon: Route, Comp: Journeys },
   { id: 'reflect', label: 'Reflection Studio', icon: Sparkles, Comp: ReflectionStudio },
   { id: 'chapters', label: 'Life Chapters', icon: BookMarked, Comp: LifeChapters },
@@ -64,8 +68,8 @@ export default function Memory() {
         })}
       </nav>
 
-      {syncState === 'syncing' && tab.id !== 'ask' ? null : <Comp key={`${tab.id}:${syncKey}`} />}
-      {syncState === 'syncing' && tab.id !== 'ask' && (
+      {syncState === 'syncing' && tab.id !== 'ask' && !tab.noSyncWait ? null : <Comp key={`${tab.id}:${syncKey}`} />}
+      {syncState === 'syncing' && tab.id !== 'ask' && !tab.noSyncWait && (
         <div className="py-16 text-center text-sm" style={{ color: 'var(--color-text-faint)' }}>Gathering your memories…</div>
       )}
     </div>

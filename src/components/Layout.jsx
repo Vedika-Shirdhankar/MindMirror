@@ -16,6 +16,7 @@ import SearchPalette from './SearchPalette.jsx'
 // Journal and Journal Studio share the path /write/journal; ?mode=styled tells them apart.
 const isStyled = (loc) => new URLSearchParams(loc.search).get('mode') === 'styled'
 
+const memoryTab = (loc) => new URLSearchParams(loc.search).get('tab')
 const toolIs = (loc, tool) => loc.pathname === '/companion/tools' && new URLSearchParams(loc.search).get('tool') === tool
 
 // Items with a `match` decide for themselves whether they are the current page (NavLink only
@@ -53,18 +54,18 @@ export default function Layout({ children, user }) {
     { to: '/write/journal',      icon: BookOpen,      label: t('nav.journal'), tagline: t('nav.journalTagline'), match: (loc) => loc.pathname === '/write/journal' && !isStyled(loc) },
     { to: '/write/journal?mode=styled', icon: PenSquare, label: 'Journal Studio', tagline: 'Creative journaling with stickers', match: (loc) => loc.pathname === '/write/journal' && isStyled(loc) },
     { to: '/write/daily',        icon: NotebookPen,   label: 'DayFrame',       tagline: 'Handwritten daily journal' },
-    { to: '/future-you',         icon: Compass,       label: 'Future You',     tagline: "Stuck in the past? Park it and study" },
-    { to: '/memory',             icon: Brain,         label: 'Memory',         tagline: 'Talk to your past, chapters, graph' },
+    { to: '/future-you',         icon: Compass,       label: 'Future You',     tagline: "Stuck in the past? Park it and study", match: (loc) => loc.pathname.startsWith('/future-you') && loc.pathname !== '/future-you/letters' },
+    { to: '/memory',             icon: Brain,         label: 'Memory',         tagline: 'Talk to your past, chapters, graph', match: (loc) => loc.pathname === '/memory' && memoryTab(loc) !== 'timeline' },
     { to: '/anchor',             icon: Anchor,        label: t('nav.anchor'), tagline: t('nav.anchorTagline'), match: (loc) => loc.pathname === '/anchor' || toolIs(loc, 'anchor') }, 
     { to: '/life-report',        icon: Sparkles,      label: t('nav.lifeReport'), tagline: t('nav.lifeReportTagline') },
     { to: '/letter-from-mirror', icon: Scroll,        label: t('nav.letterFromMirror'), tagline: t('nav.letterFromMirrorTagline') },
     { to: '/write/record',       icon: Video,         label: t('nav.videos'), tagline: t('nav.videosTagline') },
-    { to: '/timeline',           icon: Clock,         label: t('nav.timeline'), tagline: t('nav.timelineTagline') },
+    { to: '/timeline',           icon: Clock,         label: t('nav.timeline'), tagline: t('nav.timelineTagline'), match: (loc) => loc.pathname === '/timeline' || (loc.pathname === '/memory' && memoryTab(loc) === 'timeline') },
     { to: '/patterns',           icon: BarChart2,     label: t('nav.patterns'), tagline: t('nav.patternsTagline') },
     { to: '/growth',             icon: TrendingUp,    label: t('nav.growth'), tagline: t('nav.growthTagline') },
     { to: '/mind-games',         icon: Gamepad2,      label: t('nav.mindGames'), tagline: t('nav.mindGamesTagline'), match: (loc) => loc.pathname === '/mind-games' || loc.pathname === '/companion/games' },
     { to: '/thought-ladder',     icon: Layers,        label: t('nav.thoughtLadder'), tagline: t('nav.thoughtLadderTagline'), match: (loc) => loc.pathname === '/thought-ladder' || toolIs(loc, 'thought-ladder') },
-    { to: '/letters',            icon: Mail,          label: t('nav.futureLetters'), tagline: t('nav.futureLettersTagline') },
+    { to: '/letters',            icon: Mail,          label: t('nav.futureLetters'), tagline: t('nav.futureLettersTagline'), match: (loc) => loc.pathname === '/letters' || loc.pathname === '/future-you/letters' },
     { to: '/analytics',          icon: PieChart,      label: t('nav.analytics'), tagline: t('nav.analyticsTagline') },
   ]
 
