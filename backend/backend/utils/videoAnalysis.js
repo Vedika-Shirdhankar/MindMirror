@@ -2,6 +2,7 @@
 const fs = require('fs');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { GoogleAIFileManager } = require('@google/generative-ai/server');
+const { FallbackUnsupportedError } = require('./llmFallback');
 const { VALID_THEMES, VALID_TRIGGERS } = require('./aiAnalysis');
 
 const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
@@ -16,6 +17,8 @@ async function analyzeVideoReflection(filePath, mimeType = 'video/webm', languag
   console.log(`[videoAnalysis] Starting analyzeVideoReflection for ${filePath} (${mimeType}) in ${language}`);
 
   return await executeWithFallback(async (genAI, apiKey) => {
+    // Video needs Gemini's file API — the text-only fallback model can't do this.
+    if (genAI.isFallback) throw new FallbackUnsupportedError('video');
     const fileManager = new GoogleAIFileManager(apiKey);
 
     // Clean mimeType if it contains codec parameters (e.g. video/webm;codecs=vp9,opus -> video/webm)
