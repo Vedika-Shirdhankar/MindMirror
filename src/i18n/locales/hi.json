@@ -2,6 +2,7 @@
   "translation": {
     "app": { "name": "माइंडमिरर", "tagline": "आपकी सुरक्षित, शांत जगह", "warmthProgress": "गर्मजोशी और प्रगति" },
     "nav": {
+      "sectionWrite": "Write", "sectionCompanion": "Companion", "sectionFutureYou": "Future You", "sectionMemory": "Memory", "sectionInsights": "Insights",
       "dashboard": "डैशबोर्ड", "dashboardTagline": "आपका शांत अवलोकन",
       "companion": "साथी", "companionTagline": "जो मदद की, याद रखता है",
       "journal": "डायरी", "journalTagline": "आपकी शांत जगह",

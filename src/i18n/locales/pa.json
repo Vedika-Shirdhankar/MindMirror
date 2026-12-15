@@ -6,6 +6,7 @@
       "warmthProgress": "ਨਿੱਘ ਅਤੇ ਤਰੱਕੀ"
     },
     "nav": {
+      "sectionWrite": "Write", "sectionCompanion": "Companion", "sectionFutureYou": "Future You", "sectionMemory": "Memory", "sectionInsights": "Insights",
       "dashboard": "ਡੈਸ਼ਬੋਰਡ",
       "dashboardTagline": "ਤੁਹਾਡੀ ਸ਼ਾਂਤ ਸਮੀਖਿਆ",
       "companion": "ਸਾਥੀ",

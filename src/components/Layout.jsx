@@ -1,4 +1,4 @@
-import { NavLink, useNavigate, useLocation } from 'react-router-dom'
+import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -51,6 +51,18 @@ export default function Layout({ children, user }) {
     { to: '/analytics',          icon: PieChart,      label: t('nav.analytics'), tagline: t('nav.analyticsTagline') },
   ]
 
+  // Desktop sidebar only: the same 18 items, grouped under five section headings.
+  // The mobile bar below still uses navItems in its original order.
+  const byPath = Object.fromEntries(navItems.map(item => [item.to, item]))
+  const navGroups = [
+    { id: 'home',       heading: null,                         paths: ['/'] },
+    { id: 'write',      heading: t('nav.sectionWrite'),        paths: ['/journal', '/journal-studio', '/dayframe', '/videos'] },
+    { id: 'companion',  heading: t('nav.sectionCompanion'),    paths: ['/companion', '/thought-ladder', '/anchor', '/mind-games'] },
+    { id: 'future-you', heading: t('nav.sectionFutureYou'),    paths: ['/future-you', '/letters'] },
+    { id: 'memory',     heading: t('nav.sectionMemory'),       paths: ['/memory', '/timeline'] },
+    { id: 'insights',   heading: t('nav.sectionInsights'),     paths: ['/analytics', '/patterns', '/growth', '/life-report', '/letter-from-mirror'] },
+  ].map(group => ({ ...group, items: group.paths.map(p => byPath[p]) }))
+
   const QUOTES = [
     "You are capable of amazing things.",
     "Every day is a fresh start.",
@@ -75,7 +87,7 @@ export default function Layout({ children, user }) {
       {/* Sidebar */}
       <aside className="app-sidebar w-64 flex-shrink-0 flex flex-col py-6 px-4 border-r z-10 bg-white/55 backdrop-blur-xl border-black/5 shadow-[8px_0_30px_rgba(36,59,58,0.04)]">
         {/* Warm Logo Header */}
-        <div className="flex items-center gap-3 px-2 mb-6">
+        <Link to="/" aria-label={`${t('app.name')} – ${t('nav.dashboard')}`} className="flex items-center gap-3 px-2 mb-6 rounded-2xl">
           <img
             src="/mindmirror-logo.png"
             alt="MindMirror Logo"
@@ -85,11 +97,18 @@ export default function Layout({ children, user }) {
             <span className="font-bold text-base text-text tracking-tight block">{t('app.name')}</span>
             <span className="text-[11px] text-text/50 font-medium block -mt-0.5">{t('app.tagline')}</span>
           </div>
-        </div>
+        </Link>
 
         {/* Navigation list */}
-        <nav className="flex flex-col gap-1 flex-1 overflow-y-auto pr-1">
-          {navItems.map(({ to, icon: Icon, label, tagline }) => (
+        <nav className="flex flex-col gap-1 flex-1 overflow-y-auto pr-1" aria-label="Main">
+          {navGroups.map(({ id, heading, items }) => (
+            <div key={id} role="group" aria-labelledby={heading ? `nav-heading-${id}` : undefined} className="flex flex-col gap-1">
+              {heading && (
+                <h2 id={`nav-heading-${id}`} className="px-3.5 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-text/60">
+                  {heading}
+                </h2>
+              )}
+          {items.map(({ to, icon: Icon, label, tagline }) => (
             <NavLink
               key={to}
               to={to}
@@ -108,6 +127,8 @@ export default function Layout({ children, user }) {
                 <div className="text-[10px] text-text/40 font-normal truncate mt-0.5">{tagline}</div>
               </div>
             </NavLink>
+          ))}
+            </div>
           ))}
         </nav>
 

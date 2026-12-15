@@ -6,6 +6,7 @@
       "warmthProgress": "వెచ్చదనం & పురోగతి"
     },
     "nav": {
+      "sectionWrite": "Write", "sectionCompanion": "Companion", "sectionFutureYou": "Future You", "sectionMemory": "Memory", "sectionInsights": "Insights",
       "dashboard": "డాష్‌బోర్డ్",
       "dashboardTagline": "మీ శాంత అవలోకనం",
       "companion": "సహచరుడు",

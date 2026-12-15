@@ -6,6 +6,7 @@
       "warmthProgress": "ഊഷ്മളതയും പുരോഗതിയും"
     },
     "nav": {
+      "sectionWrite": "Write", "sectionCompanion": "Companion", "sectionFutureYou": "Future You", "sectionMemory": "Memory", "sectionInsights": "Insights",
       "dashboard": "ഡാഷ്ബോർഡ്",
       "dashboardTagline": "നിങ്ങളുടെ ശാന്തമായ അവലോകനം",
       "companion": "കൂട്ടുകാരൻ",

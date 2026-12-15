@@ -6,6 +6,7 @@
       "warmthProgress": "Warmth & progress"
     },
     "nav": {
+      "sectionWrite": "Write", "sectionCompanion": "Companion", "sectionFutureYou": "Future You", "sectionMemory": "Memory", "sectionInsights": "Insights",
       "dashboard": "Dashboard",
       "dashboardTagline": "Your calm overview",
       "companion": "Companion",

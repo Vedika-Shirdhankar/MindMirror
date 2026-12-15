@@ -2,6 +2,7 @@
   "translation": {
     "app": { "name": "மைண்ட்மிரர்", "tagline": "உங்கள் பாதுகாப்பான, அமைதியான இடம்", "warmthProgress": "அன்பும் முன்னேற்றமும்" },
     "nav": {
+      "sectionWrite": "Write", "sectionCompanion": "Companion", "sectionFutureYou": "Future You", "sectionMemory": "Memory", "sectionInsights": "Insights",
       "dashboard": "டாஷ்போர்டு", "dashboardTagline": "உங்கள் அமைதியான கண்ணோட்டம்",
       "companion": "தோழர்", "companionTagline": "உதவியதை நினைவில் வைத்திருக்கிறது",
       "journal": "நாட்குறிப்பு", "journalTagline": "உங்கள் அமைதியான இடம்",
