@@ -28,6 +28,7 @@ import Write from './pages/Write.jsx'
 import PastEntries from './pages/PastEntries.jsx'
 import JournalModeSwitch from './write/JournalModeSwitch.jsx'
 import Insights from './pages/Insights.jsx'
+import CompanionTools from './pages/CompanionTools.jsx'
 import Memory from './pages/Memory.jsx'
 import FutureYou from './pages/FutureYou.jsx'
 import { MemoryViewerProvider } from './memory/MemoryShared.jsx'
@@ -97,6 +98,8 @@ function ProtectedShell() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/companion" element={<Companion />} />
+        <Route path="/companion/tools" element={<CompanionTools />} />
+        <Route path="/companion/games" element={<MindGames />} />
         {/* Write section (step 1b). Old URLs redirect, keeping ?query and #hash. */}
         <Route path="/write" element={<Write />} />
         <Route path="/write/daily" element={<DayFrame />} />

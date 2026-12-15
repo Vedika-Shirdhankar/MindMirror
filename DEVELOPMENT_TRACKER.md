@@ -133,6 +133,7 @@ Branch `new-structure`. Plan: `docs/MindMirror-restructure-prompt.md`. Inventory
 | 1e | `e791a28` | Past Entries mood filter: DayFrame day rating (`?rating=1-5`) or Journal Studio mood word (`?mood=`), never both; matched on `signals.selfMood` only. |
 | 1f | `b151cc0` | Plain / Styled switch above `/write/journal`. Journal and Journal Studio pages unchanged. |
 | 2a | `9b89866` | `/insights?view=week|month|year`: Reflection Studio in an optional Insights mode — facts via `GET /api/memory/reflections?noAi=1` (no AI on load), AI reflection only on click (cached, cited, labelled). Hides the Journal mood-slider average (includes default 5s); Topics marked as including AI-tagged themes. Month → Letter from Mirror, Year → Life Report; Analytics / Patterns / Growth unchanged and linked. Sidebar Insights heading links here. |
+| 3a | (this commit) | Companion tabs **Chat · Tools · Games** in the top bar on Companion pages (chat layout untouched; top bar +2px). New `/companion/tools` (cards; `?tool=thought-ladder` / `?tool=anchor` show the existing pages) and `/companion/games` (existing Mind Games, `?game=` deep links work). Old URLs and sidebar items unchanged; sidebar highlights the right item on the new URLs. |
 
 ## Route map (live)
 | Old | New |
@@ -154,7 +155,7 @@ New keys `nav.section*`, `write.*`, `pastEntries.*`, `insights.*` in all 10 loca
 ## Not done — needs the owner's decision (would move, hide, merge or remove existing features)
 - Sidebar down to 5 items, and the mobile bar down to Home + 5 sections (hides items from the menus).
 - Dropping Analytics / Patterns / Growth duplicates (Insights page exists; the old pages are still in the sidebar). Weekly mood chart from Dashboard → Insights.
-- Companion tabs (Thought Ladder, Anchor Space, Mind Games moving under Companion).
+- Companion: removing Thought Ladder / Anchor Space / Mind Games from the sidebar and redirecting their old URLs (the new tab URLs already exist). Chat buttons for tools (plan §3.2) not added yet.
 - Future Letters + Future Self recorder moving to Future You → Letters (out of Settings).
 - Memory tabs, Timeline under Memory.
 - Settings categories; Appearance moving into Settings.

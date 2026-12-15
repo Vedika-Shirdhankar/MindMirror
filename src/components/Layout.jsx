@@ -7,6 +7,7 @@ import {
   Anchor, Leaf, Search, Bell, PenSquare, NotebookPen, Brain, Compass
 } from 'lucide-react'
 import NotificationBell from '../futureyou/NotificationBell.jsx'
+import CompanionTabs, { isCompanionPath } from '../companion/CompanionTabs.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useTranslation } from 'react-i18next'
 import AmbientScene from './AmbientScene.jsx'
@@ -15,11 +16,18 @@ import SearchPalette from './SearchPalette.jsx'
 // Journal and Journal Studio share the path /write/journal; ?mode=styled tells them apart.
 const isStyled = (loc) => new URLSearchParams(loc.search).get('mode') === 'styled'
 
-// Items with a `match` decide for themselves whether they are the current page
-// (NavLink alone only compares paths). Returns props for NavLink.
-const activeProps = (item, location) => item.match
-  ? { 'aria-current': item.match(location) ? 'page' : 'false', isCurrent: () => item.match(location) }
-  : { 'aria-current': 'page', isCurrent: (isActive) => isActive }
+const toolIs = (loc, tool) => loc.pathname === '/companion/tools' && new URLSearchParams(loc.search).get('tool') === tool
+
+// Items with a `match` decide for themselves whether they are the current page (NavLink only
+// compares paths, and only sets aria-current when its own path matches). They render as a
+// plain Link with aria-current set here; other items stay NavLinks.
+function NavItemLink({ item, location, className, children }) {
+  if (item.match) {
+    const active = item.match(location)
+    return <Link to={item.to} aria-current={active ? 'page' : undefined} className={className({ isActive: active })}>{children}</Link>
+  }
+  return <NavLink to={item.to} end={item.to === '/'} className={className}>{children}</NavLink>
+}
 
 export default function Layout({ children, user }) {
   const { logout } = useAuth()
@@ -41,21 +49,21 @@ export default function Layout({ children, user }) {
 
   const navItems = [
     { to: '/',                 icon: Home,          label: t('nav.dashboard'), tagline: t('nav.dashboardTagline') },
-    { to: '/companion',          icon: MessageCircle, label: t('nav.companion'), tagline: t('nav.companionTagline') },
+    { to: '/companion',          icon: MessageCircle, label: t('nav.companion'), tagline: t('nav.companionTagline'), match: (loc) => loc.pathname === '/companion' },
     { to: '/write/journal',      icon: BookOpen,      label: t('nav.journal'), tagline: t('nav.journalTagline'), match: (loc) => loc.pathname === '/write/journal' && !isStyled(loc) },
     { to: '/write/journal?mode=styled', icon: PenSquare, label: 'Journal Studio', tagline: 'Creative journaling with stickers', match: (loc) => loc.pathname === '/write/journal' && isStyled(loc) },
     { to: '/write/daily',        icon: NotebookPen,   label: 'DayFrame',       tagline: 'Handwritten daily journal' },
     { to: '/future-you',         icon: Compass,       label: 'Future You',     tagline: "Stuck in the past? Park it and study" },
     { to: '/memory',             icon: Brain,         label: 'Memory',         tagline: 'Talk to your past, chapters, graph' },
-    { to: '/anchor',             icon: Anchor,        label: t('nav.anchor'), tagline: t('nav.anchorTagline') }, 
+    { to: '/anchor',             icon: Anchor,        label: t('nav.anchor'), tagline: t('nav.anchorTagline'), match: (loc) => loc.pathname === '/anchor' || toolIs(loc, 'anchor') }, 
     { to: '/life-report',        icon: Sparkles,      label: t('nav.lifeReport'), tagline: t('nav.lifeReportTagline') },
     { to: '/letter-from-mirror', icon: Scroll,        label: t('nav.letterFromMirror'), tagline: t('nav.letterFromMirrorTagline') },
     { to: '/write/record',       icon: Video,         label: t('nav.videos'), tagline: t('nav.videosTagline') },
     { to: '/timeline',           icon: Clock,         label: t('nav.timeline'), tagline: t('nav.timelineTagline') },
     { to: '/patterns',           icon: BarChart2,     label: t('nav.patterns'), tagline: t('nav.patternsTagline') },
     { to: '/growth',             icon: TrendingUp,    label: t('nav.growth'), tagline: t('nav.growthTagline') },
-    { to: '/mind-games',         icon: Gamepad2,      label: t('nav.mindGames'), tagline: t('nav.mindGamesTagline') },
-    { to: '/thought-ladder',     icon: Layers,        label: t('nav.thoughtLadder'), tagline: t('nav.thoughtLadderTagline') },
+    { to: '/mind-games',         icon: Gamepad2,      label: t('nav.mindGames'), tagline: t('nav.mindGamesTagline'), match: (loc) => loc.pathname === '/mind-games' || loc.pathname === '/companion/games' },
+    { to: '/thought-ladder',     icon: Layers,        label: t('nav.thoughtLadder'), tagline: t('nav.thoughtLadderTagline'), match: (loc) => loc.pathname === '/thought-ladder' || toolIs(loc, 'thought-ladder') },
     { to: '/letters',            icon: Mail,          label: t('nav.futureLetters'), tagline: t('nav.futureLettersTagline') },
     { to: '/analytics',          icon: PieChart,      label: t('nav.analytics'), tagline: t('nav.analyticsTagline') },
   ]
@@ -123,15 +131,14 @@ export default function Layout({ children, user }) {
                   ) : heading}
                 </h2>
               )}
-          {items.map((item) => { const { to, icon: Icon, label, tagline } = item; const { isCurrent, ...aria } = activeProps(item, location); return (
-            <NavLink
+          {items.map((item) => { const { to, icon: Icon, label, tagline } = item; return (
+            <NavItemLink
               key={to}
-              to={to}
-              end={to === '/'}
-              {...aria}
+              item={item}
+              location={location}
               className={({ isActive }) =>
                 `group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-200 ${
-                  isCurrent(isActive)
+                  isActive
                     ? 'font-semibold bg-primary/15 text-primary border border-primary/25 shadow-md shadow-primary/5'
                     : 'text-text/70 hover:text-text hover:bg-primary/5'
                 }`
@@ -142,7 +149,7 @@ export default function Layout({ children, user }) {
                 <div className="truncate leading-tight">{label}</div>
                 <div className="text-[10px] text-text/40 font-normal truncate mt-0.5">{tagline}</div>
               </div>
-            </NavLink>
+            </NavItemLink>
           )})}
             </div>
           ))}
@@ -211,6 +218,7 @@ export default function Layout({ children, user }) {
               <span className="text-[10px]">⌘</span>K
             </kbd>
           </button>
+          {isCompanionPath(location.pathname) && <div className="mx-auto sm:mx-4"><CompanionTabs /></div>}
           <div className="flex items-center gap-4 ml-auto">
             <NotificationBell fallbackQuote={QUOTES[quoteIndex]} />
             <button onClick={() => navigate('/settings')} className="flex items-center gap-2 hover:bg-black/5 p-1.5 pr-3 rounded-full transition-colors">
@@ -241,11 +249,11 @@ export default function Layout({ children, user }) {
       <SearchPalette isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
 
       <nav className="mobile-nav" aria-label="Mobile navigation">
-        {navItems.map((item) => { const { to, icon: Icon, label } = item; const { isCurrent, ...aria } = activeProps(item, location); return (
-          <NavLink key={to} to={to} end={to === '/'} {...aria} className={({ isActive }) => isCurrent(isActive) ? 'mobile-nav-link active' : 'mobile-nav-link'}>
+        {navItems.map((item) => { const { to, icon: Icon, label } = item; return (
+          <NavItemLink key={to} item={item} location={location} className={({ isActive }) => isActive ? 'mobile-nav-link active' : 'mobile-nav-link'}>
             <Icon size={17} />
             <span>{label}</span>
-          </NavLink>
+          </NavItemLink>
         )})}
       </nav>
     </div>
