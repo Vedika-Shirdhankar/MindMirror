@@ -240,6 +240,9 @@ async function changePassword(req, res, next) {
     if (!user) {
       return res.status(404).json({ error: 'User not found.' });
     }
+    if (!user.passwordHash) {
+      return res.status(400).json({ error: 'This account signs in with Google and has no password to change.' });
+    }
 
     const valid = await user.comparePassword(currentPassword);
     if (!valid) {

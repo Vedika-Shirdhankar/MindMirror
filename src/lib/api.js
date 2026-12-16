@@ -245,7 +245,7 @@ export async function getMe() {
 }
 
 export async function changePassword(currentPassword, newPassword) {
-  return request('/users/me/password', {
+  return request('/auth/change-password', {
     method: 'PUT',
     body: JSON.stringify({ currentPassword, newPassword }),
   });
