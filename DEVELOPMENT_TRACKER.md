@@ -177,3 +177,13 @@ New keys `home.*`, `companionTabs.quickResets`, `settings.category*`, `nav.secti
 - Landing page: remove Mind Dump / Memory Map claims.
 - Backend default mood 5; Timeline's unlabelled AI content (see CLAUDE.md Known issues).
 - Still AI on tab open (pre-existing): Memory → Journeys thread labels, chapter suggestions.
+
+# Security fixes — branch `security-fixes` (started from `new-structure` at `64e5520`)
+| Commit | Fix | Tests |
+|---|---|---|
+| `18f86a1` | Google sign-in: ID token verified against `GOOGLE_CLIENT_ID` only (removed the tokeninfo fallback that skipped the audience); access tokens must be issued to our client ID; unverified Google emails refused before any account lookup; 503 if `GOOGLE_CLIENT_ID` is unset. | `googleAuth.test.js` +6 |
+| `a2784c2` | No hard-coded JWT secret: production refuses to start without `JWT_SECRET`; development uses a random per-run secret and warns. | `jwtConfig.test.js` (3) |
+| `29931ee` | Change Password calls `PUT /api/auth/change-password` (was a non-existent URL). Google-only accounts get a clear 400. | `accountSecurity.test.js` |
+| `e05dbb1` | Account deletion: nothing is deleted unless the password matches (Google-only accounts type their email). Failures are audit-logged. | `accountSecurity.test.js` (5 total) |
+
+Not fixed yet: `/uploads` is served publicly (video and Future Self media). Needs a decision — see CLAUDE.md.
