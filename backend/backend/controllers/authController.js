@@ -111,32 +111,33 @@ async function googleAuth(req, res, next) {
       return res.status(400).json({ error: 'Google credential token is required.' });
     }
 
+    // Only accept tokens issued to THIS app (audience = our client ID) for a Google-verified
+    // email. Without these checks a token minted for any other app, or a Google account with an
+    // unverified email, could sign in as an existing MindMirror user.
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      return res.status(503).json({ error: 'Google sign-in is not configured on the server.' });
+    }
+
     let payload = null;
 
     if (credential) {
       try {
         const { OAuth2Client } = require('google-auth-library');
-        const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-        const ticket = await googleClient.verifyIdToken({
-          idToken: credential,
-          audience: process.env.GOOGLE_CLIENT_ID ? [process.env.GOOGLE_CLIENT_ID] : undefined,
-        });
+        const googleClient = new OAuth2Client(clientId);
+        const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: clientId });
         payload = ticket.getPayload();
       } catch (verifyErr) {
-        // Fallback: verify via Google tokeninfo endpoint
-        try {
-          const fetch = globalThis.fetch || require('node-fetch');
-          const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-          if (!response.ok) {
-            return res.status(401).json({ error: 'Invalid Google credential token.' });
-          }
-          payload = await response.json();
-        } catch (fetchErr) {
-          return res.status(401).json({ error: 'Failed to verify Google token credentials.' });
-        }
+        return res.status(401).json({ error: 'Invalid Google credential token.' });
       }
     } else if (accessToken) {
       const fetch = globalThis.fetch || require('node-fetch');
+      // The access token must have been issued to our client ID.
+      const infoRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`);
+      const info = infoRes.ok ? await infoRes.json() : null;
+      if (!info || (info.aud !== clientId && info.azp !== clientId)) {
+        return res.status(401).json({ error: 'Invalid Google access token.' });
+      }
       const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
@@ -144,10 +145,16 @@ async function googleAuth(req, res, next) {
         return res.status(401).json({ error: 'Invalid Google access token.' });
       }
       payload = await response.json();
+      if (info.sub && payload.sub && info.sub !== payload.sub) {
+        return res.status(401).json({ error: 'Invalid Google access token.' });
+      }
     }
 
     if (!payload || !payload.email) {
       return res.status(400).json({ error: 'Unable to extract email from Google profile.' });
+    }
+    if (payload.email_verified !== true && payload.email_verified !== 'true') {
+      return res.status(401).json({ error: 'Your Google account email is not verified.' });
     }
 
     const { email, name, sub: googleId, picture } = payload;
