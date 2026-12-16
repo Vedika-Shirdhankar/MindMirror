@@ -151,7 +151,7 @@
       "deleteAccount": "ఖాతా తొలగించు",
       "deleteAccountDesc": "ఇది మీ ఖాతాను మరియు అన్ని డేటాను శాశ్వతంగా తొలగిస్తుంది. దీన్ని రద్దు చేయలేరు.",
       "deleteAccountConfirm": "⚠ నా ఖాతాను శాశ్వతంగా తొలగించు",
-      "enterPasswordToDelete": "ఖాతాను శాశ్వతంగా తొలగించడానికి మీ పాస్‌వర్డ్ నమోదు చేయండి.",
+      "enterPasswordToDelete": "ఖాతాను శాశ్వతంగా తొలగించడానికి మీ పాస్‌వర్డ్ నమోదు చేయండి.", "googleDeleteHint": "Signed in with Google and never set a password? Type your email address instead.",
       "passwordPlaceholder": "పాస్‌వర్డ్",
       "deleting": "తొలగిస్తోంది…",
       "language": "భాష",

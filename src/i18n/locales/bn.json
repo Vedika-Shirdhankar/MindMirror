@@ -151,7 +151,7 @@
       "deleteAccount": "অ্যাকাউন্ট মুছুন",
       "deleteAccountDesc": "এটি আপনার অ্যাকাউন্ট এবং সমস্ত ডেটা স্থায়ীভাবে মুছে দেয়।",
       "deleteAccountConfirm": "⚠ আমার অ্যাকাউন্ট স্থায়ীভাবে মুছুন",
-      "enterPasswordToDelete": "অ্যাকাউন্ট স্থায়ীভাবে মুছতে আপনার পাসওয়ার্ড লিখুন।",
+      "enterPasswordToDelete": "অ্যাকাউন্ট স্থায়ীভাবে মুছতে আপনার পাসওয়ার্ড লিখুন।", "googleDeleteHint": "Signed in with Google and never set a password? Type your email address instead.",
       "passwordPlaceholder": "পাসওয়ার্ড",
       "deleting": "মুছে দেওয়া হচ্ছে…",
       "language": "ভাষা",

@@ -574,6 +574,9 @@ export default function Settings() {
               <p className="text-xs mb-2" style={{ color: '#f09595' }}>
                 {t('settings.enterPasswordToDelete')}
               </p>
+              <p className="text-[11px] mb-2" style={{ color: 'var(--color-text-faint)' }}>
+                {t('settings.googleDeleteHint')}
+              </p>
               <input
                 type="password"
                 value={deletePassword}

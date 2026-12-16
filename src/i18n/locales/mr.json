@@ -78,7 +78,7 @@
       "logOutReset": "लॉग आउट आणि सत्र रीसेट करा", "clickToConfirm": "⚠ पुष्टीसाठी पुन्हा क्लिक करा",
       "deleteAccount": "खाते हटवा", "deleteAccountDesc": "हे तुमचे खाते आणि सर्व डेटा कायमचे हटवते. हे पूर्ववत केले जाऊ शकत नाही.",
       "deleteAccountConfirm": "⚠ माझे खाते कायमचे हटवा",
-      "enterPasswordToDelete": "खाते कायमचे हटवण्यासाठी तुमचा पासवर्ड एंटर करा.",
+      "enterPasswordToDelete": "खाते कायमचे हटवण्यासाठी तुमचा पासवर्ड एंटर करा.", "googleDeleteHint": "Signed in with Google and never set a password? Type your email address instead.",
       "passwordPlaceholder": "पासवर्ड", "deleting": "हटवले जात आहे…",
       "language": "भाषा", "languageDesc": "अॅप इंटरफेस आणि AI प्रतिसादांसाठी तुमची पसंतीची भाषा निवडा.",
       "languageSaved": "भाषा अपडेट झाली!", "footer": "MindMirror — तुमच्यासाठी काळजीपूर्वक बनवले."

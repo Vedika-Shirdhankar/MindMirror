@@ -151,7 +151,7 @@
       "deleteAccount": "એકાઉન્ટ કાઢી નાખો",
       "deleteAccountDesc": "આ તમારું એકાઉન્ટ અને તમામ ડેટા કાયમ માટે ભૂંસી નાખે છે.",
       "deleteAccountConfirm": "⚠ મારું એકાઉન્ટ કાયમ માટે કાઢી નાખો",
-      "enterPasswordToDelete": "એકાઉન્ટ કાયમ માટે કાઢી નાખવા માટે તમારો પાસવર્ડ દાખલ કરો.",
+      "enterPasswordToDelete": "એકાઉન્ટ કાયમ માટે કાઢી નાખવા માટે તમારો પાસવર્ડ દાખલ કરો.", "googleDeleteHint": "Signed in with Google and never set a password? Type your email address instead.",
       "passwordPlaceholder": "પાસવર્ડ",
       "deleting": "કાઢી નાખી રહ્યા છીએ…",
       "language": "ભાષા",

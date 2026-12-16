@@ -78,7 +78,7 @@
       "logOutReset": "लॉग आउट और सत्र रीसेट करें", "clickToConfirm": "⚠ पुष्टि के लिए फिर क्लिक करें",
       "deleteAccount": "खाता हटाएं", "deleteAccountDesc": "यह आपका खाता और सभी डेटा स्थायी रूप से हटा देता है। इसे पूर्ववत नहीं किया जा सकता।",
       "deleteAccountConfirm": "⚠ मेरा खाता स्थायी रूप से हटाएं",
-      "enterPasswordToDelete": "खाता स्थायी रूप से हटाने के लिए अपना पासवर्ड दर्ज करें।",
+      "enterPasswordToDelete": "खाता स्थायी रूप से हटाने के लिए अपना पासवर्ड दर्ज करें।", "googleDeleteHint": "Signed in with Google and never set a password? Type your email address instead.",
       "passwordPlaceholder": "पासवर्ड", "deleting": "हटाया जा रहा है…",
       "language": "भाषा", "languageDesc": "ऐप इंटरफ़ेस और AI प्रतिक्रियाओं के लिए अपनी पसंदीदा भाषा चुनें।",
       "languageSaved": "भाषा अपडेट हुई!", "footer": "MindMirror — आपके लिए प्यार से बनाया गया।"

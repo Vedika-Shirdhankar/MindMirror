@@ -120,6 +120,28 @@ async function deleteAccount(req, res, next) {
     const user = await User.findById(req.userId);
     if (!user) return res.status(404).json({ error: 'User not found' });
 
+    // Confirm it is really the account owner before deleting anything: their password, or —
+    // for Google accounts that never set a password — their email address.
+    const confirmation = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!confirmation) {
+      return res.status(400).json({ error: 'Enter your password to confirm.' });
+    }
+    const confirmed = user.passwordHash
+      ? await user.comparePassword(confirmation)
+      : confirmation.trim().toLowerCase() === String(user.email || '').toLowerCase();
+    if (!confirmed) {
+      logSecurityEvent({
+        event: SecurityEvent.ACCOUNT_DELETION,
+        userId: req.userId,
+        status: 'FAILURE',
+        req,
+        metadata: { reason: 'Incorrect confirmation' },
+      });
+      return res.status(401).json({
+        error: user.passwordHash ? 'Incorrect password.' : 'That does not match your account email.',
+      });
+    }
+
     // Cascade delete all associated user data
     const FutureSelfMessage = require('../models/FutureSelfMessage');
 

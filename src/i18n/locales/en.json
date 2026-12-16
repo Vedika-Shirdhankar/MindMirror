@@ -151,7 +151,7 @@
       "deleteAccount": "Delete Account",
       "deleteAccountDesc": "This permanently deletes your account and every journal entry, chat message, future letter, and video reflection tied to it. This can't be undone — consider exporting your data first.",
       "deleteAccountConfirm": "⚠ Permanently delete my account",
-      "enterPasswordToDelete": "Enter your password to permanently delete your account.",
+      "enterPasswordToDelete": "Enter your password to permanently delete your account.", "googleDeleteHint": "Signed in with Google and never set a password? Type your email address instead.",
       "passwordPlaceholder": "Password",
       "deleting": "Deleting…",
       "language": "Language",

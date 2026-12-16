@@ -151,7 +151,7 @@
       "deleteAccount": "അക്കൗണ്ട് ഇല്ലാതാക്കുക",
       "deleteAccountDesc": "ഇത് നിങ്ങളുടെ അക്കൗണ്ടും എല്ലാ ഡാറ്റയും ശാശ്വതമായി ഇല്ലാതാക്കുന്നു.",
       "deleteAccountConfirm": "⚠ എന്റെ അക്കൗണ്ട് ശാശ്വതമായി ഇല്ലാതാക്കുക",
-      "enterPasswordToDelete": "അക്കൗണ്ട് ശാശ്വതമായി ഇല്ലാതാക്കാൻ നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക.",
+      "enterPasswordToDelete": "അക്കൗണ്ട് ശാശ്വതമായി ഇല്ലാതാക്കാൻ നിങ്ങളുടെ പാസ്‌വേഡ് നൽകുക.", "googleDeleteHint": "Signed in with Google and never set a password? Type your email address instead.",
       "passwordPlaceholder": "പാസ്‌വേഡ്",
       "deleting": "ഇല്ലാതാക്കുന്നു…",
       "language": "ഭാഷ",
