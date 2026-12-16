@@ -5,7 +5,6 @@ import Companion from './pages/Companion.jsx'
 import Patterns from './pages/Patterns.jsx'
 import Growth from './pages/Growth.jsx'
 import Journal from './pages/Journal.jsx'
-import Settings from './pages/Settings.jsx'
 import Analytics from './pages/Analytics.jsx'
 import MindGames from './pages/MindGames.jsx'
 import Landing from './pages/Landing.jsx'
@@ -15,7 +14,7 @@ import ForYou from './pages/ForYou.jsx'
 import VideoReflections from './pages/VideoReflections.jsx'
 import LetterFromMirror from './pages/LetterFromMirror.jsx'
 import LifeReport from './pages/LifeReport.jsx'
-import Appearance from './pages/Appearance.jsx'
+import SettingsShell from './pages/SettingsShell.jsx'
 import Auth from './pages/Auth.jsx'
 import Onboarding from './pages/Onboarding.jsx'
 import JournalStudio from './pages/JournalStudio.jsx'
@@ -120,8 +119,9 @@ function ProtectedShell() {
         <Route path="/letters" element={<RedirectKeepQuery to="/future-you/letters" />} />
         <Route path="/letter-from-mirror" element={<LetterFromMirror />} />
         <Route path="/life-report" element={<LifeReport />} />
-        <Route path="/appearance" element={<Appearance />} />
-        <Route path="/settings" element={<Settings />} />
+        <Route path="/appearance" element={<RedirectKeepQuery to="/settings/appearance" />} />
+        <Route path="/settings" element={<SettingsShell />} />
+        <Route path="/settings/appearance" element={<SettingsShell category="appearance" />} />
         <Route path="/about" element={<About />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/for-you" element={<ForYou />} />

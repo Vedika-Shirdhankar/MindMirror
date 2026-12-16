@@ -116,6 +116,9 @@
       "totalEntries": "ആകെ എൻട്രികൾ"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "ക്രമീകരണങ്ങളും അക്കൗണ്ടും",
       "subtitle": "നിങ്ങളുടെ ഡാറ്റ, നിങ്ങളുടെ നിയന്ത്രണം — എപ്പോഴും.",
       "profile": "പ്രൊഫൈൽ",

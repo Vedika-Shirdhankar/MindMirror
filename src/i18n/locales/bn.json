@@ -116,6 +116,9 @@
       "totalEntries": "মোট এন্ট্রি"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "সেটিংস এবং অ্যাকাউন্ট",
       "subtitle": "আপনার ডেটা, আপনার নিয়ন্ত্রণ — সবসময়।",
       "profile": "প্রোফাইল",

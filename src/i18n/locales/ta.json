@@ -56,6 +56,9 @@
       "weeklyMood": "வாராந்திர மனநிலை", "streak": "தொடர் நாட்கள்", "totalEntries": "மொத்த பதிவுகள்"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "அமைப்புகள் & கணக்கு", "subtitle": "உங்கள் தரவு, உங்கள் கட்டுப்பாடு — எப்போதும்.",
       "profile": "சுயவிவரம்", "displayName": "காட்சி பெயர்", "namePlaceholder": "உங்கள் பெயர்…",
       "password": "கடவுச்சொல்", "currentPassword": "தற்போதைய கடவுச்சொல்", "newPassword": "புதிய கடவுச்சொல் (குறைந்தது 8 எழுத்துகள்)",

@@ -116,6 +116,9 @@
       "totalEntries": "ਕੁੱਲ ਐਂਟਰੀਆਂ"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "ਸੈਟਿੰਗਾਂ ਅਤੇ ਖਾਤਾ",
       "subtitle": "ਤੁਹਾਡਾ ਡਾਟਾ, ਤੁਹਾਡਾ ਕੰਟਰੋਲ — ਹਮੇਸ਼ਾ।",
       "profile": "ਪ੍ਰੋਫਾਈਲ",

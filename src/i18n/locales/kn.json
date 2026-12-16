@@ -116,6 +116,9 @@
       "totalEntries": "ಒಟ್ಟು ನಮೂದುಗಳು"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು & ಖಾತೆ",
       "subtitle": "ನಿಮ್ಮ ಡೇಟಾ, ನಿಮ್ಮ ನಿಯಂತ್ರಣ — ಯಾವಾಗಲೂ.",
       "profile": "ಪ್ರೊಫೈಲ್",

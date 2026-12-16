@@ -180,7 +180,7 @@ export default function Layout({ children, user }) {
         {/* Bottom Menu */}
         <div className="flex flex-col gap-1 mt-4 pt-4 border-t border-black/5">
           <NavLink
-            to="/appearance"
+            to="/settings/appearance"
             className={({ isActive }) =>
               `flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
                 isActive ? 'bg-primary/10 text-primary' : 'text-text/60 hover:text-text hover:bg-primary/5'
@@ -193,6 +193,7 @@ export default function Layout({ children, user }) {
 
           <NavLink
             to="/settings"
+            end
             className={({ isActive }) =>
               `flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
                 isActive ? 'bg-primary/10 text-primary' : 'text-text/60 hover:text-text hover:bg-primary/5'

@@ -116,6 +116,9 @@
       "totalEntries": "Total entries"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "Settings & Account",
       "subtitle": "Your data, your control — always.",
       "profile": "Profile",

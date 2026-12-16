@@ -116,6 +116,9 @@
       "totalEntries": "మొత్తం ఎంట్రీలు"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "సెట్టింగ్‌లు & ఖాతా",
       "subtitle": "మీ డేటా, మీ నియంత్రణ — ఎప్పుడూ.",
       "profile": "ప్రొఫైల్",

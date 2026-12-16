@@ -141,7 +141,8 @@ Branch `new-structure`. Plan: `docs/MindMirror-restructure-prompt.md`. Inventory
 |---|---|---|
 | 4a | `90e2b2e` | Memory no longer syncs on open; an **Update memories** button runs the sync. Memory reads default to no AI (`ensureSynced(..., { embed: false })`); asking a question, generating a reflection and POST `/sync` still embed. |
 | 4b | `74f2d77` | Journal: optional mood slider ("Add how intense it feels", 1 calm … 10 very distressed). Off by default → no mood sent (backend still saves its default 5 — not changed). |
-| 5a | (this commit) | **Shrunk menus.** Sidebar = Write · Companion · Future You · Memory · Insights (logo → Home, profile → Settings; Appearance / Settings / Log out stay at the bottom). The section you are in lists its pages under it, so every page is 2 clicks away. Mobile bar = Home + 5 sections (fits 375px without scrolling) plus a strip of the current section's pages above the page. Redirects: `/timeline`, `/thought-ladder`, `/anchor`, `/mind-games`, `/letters` (query kept). Analytics / Patterns / Growth / Life Report / Letter from Mirror keep their URLs and are listed under Insights. |
+| 5a | `19fcb49` | **Shrunk menus.** Sidebar = Write · Companion · Future You · Memory · Insights (logo → Home, profile → Settings; Appearance / Settings / Log out stay at the bottom). The section you are in lists its pages under it, so every page is 2 clicks away. Mobile bar = Home + 5 sections (fits 375px without scrolling) plus a strip of the current section's pages above the page. Redirects: `/timeline`, `/thought-ladder`, `/anchor`, `/mind-games`, `/letters` (query kept). Analytics / Patterns / Growth / Life Report / Letter from Mirror keep their URLs and are listed under Insights. |
+| 5b | (this commit) | **Settings categories** Account · Appearance (`/settings`, `/settings/appearance`; both pages unchanged). `/appearance` redirects; "Personalize Space" in the sidebar points there. **Message to Future Self** moved unchanged from Settings into Future You → Letters (`futureyou/FutureSelfMessageCard.jsx`, same API, same single message); Settings keeps a one-line pointer. Support & Grounding Preferences stay in Settings. |
 
 ## Route map (live)
 | Old | New |
@@ -155,6 +156,7 @@ Branch `new-structure`. Plan: `docs/MindMirror-restructure-prompt.md`. Inventory
 | `/anchor` | `/companion/tools?tool=anchor` |
 | `/mind-games` (incl. `?game=`) | `/companion/games` |
 | `/letters` | `/future-you/letters` |
+| `/appearance` | `/settings/appearance` |
 All other routes unchanged.
 
 ## Tests
@@ -163,10 +165,9 @@ All other routes unchanged.
 - Headless browser checks (fake user + fake API, nothing sent to the backend): every old→new redirect, sidebar/mobile active state, Write page, Past Entries filters / Load more / moods / 390px width, Plain/Styled switch, Insights (no AI on load, tabs ↔ URL, labels, generate only on click, 390px) — all pass.
 
 ## Translations
-New keys `nav.section*`, `write.*`, `pastEntries.*`, `insights.*` in all 10 locales; English text is a placeholder outside `en.json`.
+New keys `settings.category*`, `nav.section*`, `write.*`, `pastEntries.*`, `insights.*` in all 10 locales; English text is a placeholder outside `en.json`.
 
 ## Still to do (approved 2026-12-15)
-- Settings categories; Appearance moves into Settings (`/appearance` redirects). Future Self recorder moves from Settings to Future You → Letters.
 - Home trimmed to the plan's 4 cards; the other Dashboard parts (weekly mood chart, Smart Mood Calendar, mindfulness videos, shortcuts, recent entries) are moved, not deleted.
 
 ## Not approved — stays as it is

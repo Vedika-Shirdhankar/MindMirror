@@ -56,6 +56,9 @@
       "weeklyMood": "साप्ताहिक मनःस्थिती", "streak": "दिवसांची मालिका", "totalEntries": "एकूण नोंदी"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "सेटिंग्ज आणि खाते", "subtitle": "तुमचा डेटा, तुमचे नियंत्रण — नेहमी.",
       "profile": "प्रोफाइल", "displayName": "प्रदर्शन नाव", "namePlaceholder": "तुमचे नाव…",
       "password": "पासवर्ड", "currentPassword": "सध्याचा पासवर्ड", "newPassword": "नवीन पासवर्ड (किमान 8 अक्षरे)",

@@ -116,6 +116,9 @@
       "totalEntries": "કુલ એન્ટ્રીઓ"
     },
     "settings": {
+      "categoriesLabel": "Settings categories",
+      "categoryAccount": "Account",
+      "categoryAppearance": "Appearance",
       "title": "સેટિંગ્સ અને એકાઉન્ટ",
       "subtitle": "તમારો ડેટા, તમારું નિયંત્રણ — હંમેશા.",
       "profile": "પ્રોફાઇલ",

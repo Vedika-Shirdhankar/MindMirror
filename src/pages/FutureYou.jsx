@@ -1,6 +1,6 @@
 // src/pages/FutureYou.jsx — Future You & Thought Parking (opened by the user, never pushed)
 import { useEffect } from 'react'
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
+import { NavLink, Route, Routes } from 'react-router-dom'
 import { futureYouApi } from '../lib/api.js'
 import FutureYouCard from '../futureyou/FutureYouCard.jsx'
 import FocusSessionPage from '../futureyou/FocusSession.jsx'
@@ -8,15 +8,14 @@ import ParkedThoughts from '../futureyou/ParkedThoughts.jsx'
 import FutureYouSettings from '../futureyou/FutureYouSettings.jsx'
 import { fyStyles } from '../futureyou/shared.jsx'
 import FutureLetters from './FutureLetters.jsx'
+import FutureSelfMessageCard from '../futureyou/FutureSelfMessageCard.jsx'
 
-// Letters tab: the existing Future Letters page (its old URL /letters still works).
-// The Future Self message is still recorded in Settings; this only points there.
+// Letters tab: the Message to Future Self (moved here from Settings) and the existing
+// Future Letters page (its old URL /letters redirects here).
 function LettersTab() {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-        Your Future Self message (for hard moments) is in <Link to="/settings" className="underline" style={{ color: 'var(--color-primary)' }}>Settings</Link>.
-      </p>
+      <FutureSelfMessageCard />
       <FutureLetters />
     </div>
   )
