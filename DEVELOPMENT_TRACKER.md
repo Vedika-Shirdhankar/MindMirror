@@ -142,7 +142,9 @@ Branch `new-structure`. Plan: `docs/MindMirror-restructure-prompt.md`. Inventory
 | 4a | `90e2b2e` | Memory no longer syncs on open; an **Update memories** button runs the sync. Memory reads default to no AI (`ensureSynced(..., { embed: false })`); asking a question, generating a reflection and POST `/sync` still embed. |
 | 4b | `74f2d77` | Journal: optional mood slider ("Add how intense it feels", 1 calm … 10 very distressed). Off by default → no mood sent (backend still saves its default 5 — not changed). |
 | 5a | `19fcb49` | **Shrunk menus.** Sidebar = Write · Companion · Future You · Memory · Insights (logo → Home, profile → Settings; Appearance / Settings / Log out stay at the bottom). The section you are in lists its pages under it, so every page is 2 clicks away. Mobile bar = Home + 5 sections (fits 375px without scrolling) plus a strip of the current section's pages above the page. Redirects: `/timeline`, `/thought-ladder`, `/anchor`, `/mind-games`, `/letters` (query kept). Analytics / Patterns / Growth / Life Report / Letter from Mirror keep their URLs and are listed under Insights. |
-| 5b | (this commit) | **Settings categories** Account · Appearance (`/settings`, `/settings/appearance`; both pages unchanged). `/appearance` redirects; "Personalize Space" in the sidebar points there. **Message to Future Self** moved unchanged from Settings into Future You → Letters (`futureyou/FutureSelfMessageCard.jsx`, same API, same single message); Settings keeps a one-line pointer. Support & Grounding Preferences stay in Settings. |
+| 5b | `7562eaf` | **Settings categories** Account · Appearance (`/settings`, `/settings/appearance`; both pages unchanged). `/appearance` redirects; "Personalize Space" in the sidebar points there. **Message to Future Self** moved unchanged from Settings into Future You → Letters (`futureyou/FutureSelfMessageCard.jsx`, same API, same single message); Settings keeps a one-line pointer. Support & Grounding Preferences stay in Settings. |
+| 5c | `b44be3e` | Old Dashboard parts placed in their new homes (`src/home/DashboardParts.jsx`, markup unchanged): **Insights → Week** weekly mood chart + "progress, not perfection" bars, now labelled *AI-estimated* (they use the AI's `mood_score` where there is one); **Insights → Month** Smart Mood Calendar (its AI reflection still only on click); **Companion → Tools** quick resets (Breathe, Gratitude Garden, Write, Mind Games), "a thought to carry", mindfulness videos. |
+| 5d | (this commit) | **Home trimmed to 4 cards**: Quick Write (greeting, affirmation, writing bar, mood check-in, latest insight — now labelled *AI-written*), today's Daily Journal progress (*Counted*), running Focus session or Future You entry, one Insights line (streak, total entries, moments resolved → Insights). Personalisation banner kept. A line points to where the moved parts went. Recent reflections → Write's Past entries. No AI call on Home. |
 
 ## Route map (live)
 | Old | New |
@@ -165,10 +167,10 @@ All other routes unchanged.
 - Headless browser checks (fake user + fake API, nothing sent to the backend): every old→new redirect, sidebar/mobile active state, Write page, Past Entries filters / Load more / moods / 390px width, Plain/Styled switch, Insights (no AI on load, tabs ↔ URL, labels, generate only on click, 390px) — all pass.
 
 ## Translations
-New keys `settings.category*`, `nav.section*`, `write.*`, `pastEntries.*`, `insights.*` in all 10 locales; English text is a placeholder outside `en.json`.
+New keys `home.*`, `companionTabs.quickResets`, `settings.category*`, `nav.section*`, `write.*`, `pastEntries.*`, `insights.*` in all 10 locales; English text is a placeholder outside `en.json`.
 
 ## Still to do (approved 2026-12-15)
-- Home trimmed to the plan's 4 cards; the other Dashboard parts (weekly mood chart, Smart Mood Calendar, mindfulness videos, shortcuts, recent entries) are moved, not deleted.
+- Nothing left from the 2026-12-15 decisions.
 
 ## Not approved — stays as it is
 - Dropping Analytics / Patterns / Growth (kept, listed under Insights).

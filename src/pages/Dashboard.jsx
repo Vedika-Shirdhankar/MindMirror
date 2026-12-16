@@ -1,15 +1,24 @@
 import { useState, useEffect, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AreaChart, Area, XAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import {
-  Sparkles, Flame, BookOpen, Wind, Flower2, Gamepad2,
-  ArrowRight, Feather, NotebookPen, Video
+  Sparkles, Flame, BookOpen, Compass, Timer,
+  ArrowRight, Feather, NotebookPen, Video, BarChart2
 } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import * as api from '../lib/api.js'
-import { format, differenceInCalendarDays, subDays, parseISO } from 'date-fns'
-import SmartMoodCalendar from '../components/calendar/SmartMoodCalendar.jsx'
+import { format, differenceInCalendarDays, parseISO } from 'date-fns'
+import { futureYouApi } from '../lib/api.js'
+import { SECTIONS } from '../dayframe/template.js'
+import useTodayDayFrame from '../write/useTodayDayFrame.js'
+
+// Home = the plan's four cards (owner's decision 2026-12-15): Quick Write (greeting, affirmation,
+// mood check-in, latest insight), today's Daily Journal, Focus session / Future You, and one
+// Insights line. The other old Dashboard parts were MOVED, not deleted:
+//   weekly mood chart + week glance → Insights (Week)   · Smart Mood Calendar → Insights (Month)
+//   shortcuts, "a thought to carry", mindfulness videos → Companion → Tools
+//   recent reflections → Write → Past entries
+// No AI call is made from this page.
 
 // ─── Original, in-house affirmations & reflections (rotate daily) ──────────
 const AFFIRMATIONS = [
@@ -80,20 +89,6 @@ function computeStreak(entries) {
   return streak
 }
 
-function buildWeekData(entries) {
-  const days = []
-  for (let i = 6; i >= 0; i--) {
-    const date = subDays(new Date(), i)
-    const key = format(date, 'yyyy-MM-dd')
-    const dayEntries = entries.filter(e => format(parseISO(e.date), 'yyyy-MM-dd') === key)
-    const avg = dayEntries.length
-      ? Math.round((dayEntries.reduce((s, e) => s + (e.mood_score ?? e.mood ?? 5), 0) / dayEntries.length) * 10) / 10
-      : null
-    days.push({ label: format(date, 'EEEEE'), fullLabel: format(date, 'EEE, MMM d'), distress: avg })
-  }
-  return days
-}
-
 const MOOD_TAPS = [
   { id: 'calm', emoji: '🌿', label: 'Calm' },
   { id: 'okay', emoji: '🙂', label: 'Okay' },
@@ -143,17 +138,23 @@ export default function Dashboard() {
   const affirmation = useMemo(() => AFFIRMATIONS[dayIndex(AFFIRMATIONS.length)], [])
   const quote = useMemo(() => QUOTES[dayIndex(QUOTES.length)], [])
   const streak = useMemo(() => computeStreak(entries), [entries])
-  const weekData = useMemo(() => buildWeekData(entries), [entries])
-  const recent = useMemo(() => entries.slice(0, 3), [entries])
   const latestWithInsight = useMemo(() => entries.find(e => e.summary), [entries])
   const firstName = user?.name?.split(' ')[0]
 
-  const shortcuts = [
-    { icon: Wind, label: 'Breathe & ground', desc: 'A guided moment to settle your body', color: '#EF9F27', to: '/companion/games?game=anxiety-monster' },
-    { icon: Flower2, label: 'Gratitude Garden', desc: 'Notice something good, however small', color: '#5DCAA5', to: '/companion/games?game=gratitude-garden' },
-    { icon: NotebookPen, label: 'Write a reflection', desc: 'Pour out whatever is on your mind', color: '#7F77DD', to: '/write/journal' },
-    { icon: Gamepad2, label: 'Mind Games', desc: 'Two-minute resets for a racing mind', color: '#D4537E', to: '/companion/games' },
-  ]
+  const today = useTodayDayFrame()
+
+  // Running focus session, if any (reads saved data only; no AI).
+  const [focus, setFocus] = useState({ status: 'loading', session: null })
+  useEffect(() => {
+    let mounted = true
+    futureYouApi.activeSession()
+      .then(res => { if (mounted) setFocus({ status: 'ready', session: res?.session || null }) })
+      .catch(() => { if (mounted) setFocus({ status: 'ready', session: null }) })
+    return () => { mounted = false }
+  }, [])
+  const focusMinutesLeft = focus.session?.endsAt
+    ? Math.max(0, Math.ceil((new Date(focus.session.endsAt).getTime() - Date.now()) / 60000))
+    : null
 
   const [dismissOnboardingBanner, setDismissOnboardingBanner] = useState(
     localStorage.getItem('mm_dismiss_onboarding_banner') === 'true'
@@ -284,6 +285,7 @@ export default function Dashboard() {
             </div>
           ) : latestWithInsight ? (
             <>
+              <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full mb-2" style={{ background: 'rgba(239,159,39,0.16)', color: 'var(--color-text)' }}>{t('home.aiWritten')}</span>
               <p className="text-sm text-text/80 leading-relaxed">{latestWithInsight.summary}</p>
               <p className="text-[10px] text-text/40 mt-3">From your reflection on {format(parseISO(latestWithInsight.date), 'MMM d')}</p>
             </>
@@ -295,183 +297,93 @@ export default function Dashboard() {
         </CardShell>
       </div>
 
-      {/* ── Stats row ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4">
-        <CardShell className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-orange-500/10 flex-shrink-0">
-            <Flame size={18} className="text-orange-400" />
+      {/* ── Today's Daily Journal + Focus session / Future You ── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <CardShell className="flex flex-col gap-3">
+          <div className="flex items-center gap-1.5">
+            <NotebookPen size={14} className="text-primary" />
+            <h2 className="text-sm font-semibold text-text">{t('home.dailyTitle')}</h2>
           </div>
-          <div className="min-w-0">
-            <div className="text-xl font-semibold text-text">{loading ? '—' : streak}</div>
-            <div className="text-[11px] text-text/50">{t('dashboard.streak')}</div>
+          <div className="flex flex-wrap items-center gap-2 text-sm" role="status" aria-live="polite">
+            {today.status === 'loading' && <span className="text-text/50">{t('write.dailyLoading')}</span>}
+            {today.status === 'none' && <span className="text-text/80">{t('write.dailyNotStarted')}</span>}
+            {today.status === 'error' && <span className="text-text/50">{t('write.dailyUnavailable')}</span>}
+            {today.status === 'started' && (
+              <>
+                <span className="font-semibold text-text">{t('write.dailyProgress', { filled: today.filled, total: SECTIONS.length })}</span>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">{t('write.counted')}</span>
+              </>
+            )}
           </div>
+          <Link to="/write/daily" className="mt-auto self-start inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-primary text-white text-xs font-semibold hover:opacity-90 transition-opacity">
+            {today.status === 'started' ? t('write.dailyContinue') : t('write.dailyOpen')} <ArrowRight size={13} />
+          </Link>
         </CardShell>
-        <CardShell className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-primary/10 flex-shrink-0">
-            <BookOpen size={18} className="text-primary" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xl font-semibold text-text">{loading ? '—' : entries.length}</div>
-            <div className="text-[11px] text-text/50">{t('dashboard.totalEntries')}</div>
-          </div>
-        </CardShell>
-        <CardShell className="flex items-center gap-3 col-span-2 sm:col-span-1">
-          <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-accent/10 flex-shrink-0">
-            <Feather size={18} className="text-accent" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xl font-semibold text-text">
-              {loading || !entries.length ? '—' : entries.filter(e => e.resolved).length}
-            </div>
-            <div className="text-[11px] text-text/50">Moments resolved</div>
-          </div>
-        </CardShell>
-      </div>
 
-      {/* ── Weekly mood overview ── */}
-      <CardShell className="mb-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-text/50 mb-1">{t('dashboard.weeklyMood')}</p>
-        <p className="text-[10px] text-text/40 mb-3">Lower is calmer. Days without a reflection are left blank.</p>
-        {loading ? (
-          <SkeletonBlock className="h-40 w-full" />
-        ) : entries.length === 0 ? (
-          <div className="h-32 flex items-center justify-center text-xs text-text/40">
-            Your weekly overview will appear once you've written a few reflections.
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height={160}>
-            <AreaChart data={weekData} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="moodFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.35} />
-                  <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }} />
-              <Tooltip
-                contentStyle={{ background: 'var(--color-surface-solid, #1a1825)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 12 }}
-                formatter={(v) => [v == null ? 'No entry' : `${v}/10`, 'Distress']}
-                labelFormatter={(_, payload) => payload?.[0]?.payload?.fullLabel || ''}
-              />
-              <Area type="monotone" dataKey="distress" stroke="var(--color-primary)" strokeWidth={2} fill="url(#moodFill)" connectNulls={false} dot={{ r: 3 }} />
-            </AreaChart>
-          </ResponsiveContainer>
-        )}
-      </CardShell>
-
-      {/* ── Smart Mood Calendar ── */}
-      <div className="mb-6 fade-up">
-        <SmartMoodCalendar />
-      </div>
-
-      {/* ── Recent journals ── */}
-      <CardShell className="mb-6">
-        <div className="flex items-center justify-between mb-3">
-          <p className="text-sm font-semibold text-text">{t('dashboard.recentEntries', 'Your recent reflections')}</p>
-          <button onClick={() => navigate('/write/journal')} className="text-xs text-primary flex items-center gap-1 hover:opacity-80 transition-opacity">
-            View all <ArrowRight size={12} />
-          </button>
-        </div>
-        {loading ? (
-          <div className="space-y-2">
-            <SkeletonBlock className="h-14 w-full" />
-            <SkeletonBlock className="h-14 w-full" />
-          </div>
-        ) : recent.length === 0 ? (
-          <div className="text-center py-8">
-            <p className="text-sm text-text/50 mb-3">{t('dashboard.noEntries')}</p>
-            <button onClick={() => navigate('/write/journal')} className="text-xs px-4 py-2 rounded-xl bg-primary text-white font-medium hover:opacity-90 transition-opacity">
-              Write your first reflection
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {recent.map(e => (
-              <button
-                key={e._id}
-                onClick={() => navigate('/write/journal')}
-                className="memory-card text-left p-4 rounded-[18px]"
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] text-text/40">{format(parseISO(e.date), 'MMM d, yyyy')}</span>
-                  <span className="text-[10px] text-text/40">· {e.mood_score ?? e.mood ?? '—'}/10</span>
-                </div>
-                <p className="text-sm font-semibold text-text/80 line-clamp-1">{e.text?.split(/[.!?]/)[0] || 'A moment from your day'}</p>
-                <p className="text-[11px] text-text/45 mt-1 line-clamp-1">{e.text}</p>
-              </button>
-            ))}
-          </div>
-        )}
-      </CardShell>
-
-      {/* ── Shortcuts ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {shortcuts.map(({ icon: Icon, label, desc, color, to }) => (
-          <button
-            key={label}
-            onClick={() => navigate(to)}
-            className="wellness-card text-left rounded-[22px] p-4 bg-white/65 hover:-translate-y-1 transition-all group"
-          >
-            <div className="w-9 h-9 rounded-2xl flex items-center justify-center mb-3 transition-transform group-hover:scale-110" style={{ background: `${color}20` }}>
-              <Icon size={16} style={{ color }} />
-            </div>
-            <p className="text-xs font-semibold text-text mb-1">{label}</p>
-            <p className="text-[10px] text-text/45 leading-relaxed">{desc}</p>
-          </button>
-        ))}
-      </div>
-
-      {/* ── Mindfulness Videos ── */}
-      <CardShell className="mt-4">
-        <div className="flex items-center gap-2 mb-4">
-          <Wind size={16} className="text-primary" />
-          <h2 className="text-sm font-semibold text-text">Mindfulness & Meditation</h2>
-        </div>
-        <p className="text-xs text-text/50 mb-4">A collection of guided moments to help you find your center.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-          {[
-            { id: 'inpok4MKVLM', title: '5-Minute Meditation You Can Do Anywhere' },
-            { id: 'syx3a1_LeFo', title: '10-Minute Meditation for Anxiety' },
-            { id: 'ZToicYcHIOU', title: 'Daily Calm | 10 Minute Mindfulness' }
-          ].map((video) => (
-            <div key={video.id} className="rounded-2xl overflow-hidden bg-white/60 border border-white/80 shadow-sm hover:shadow-md transition-all">
-              <iframe
-                width="100%"
-                height="140"
-                src={`https://www.youtube.com/embed/${video.id}`}
-                title={video.title}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full object-cover"
-              />
-              <div className="p-3">
-                <p className="text-xs font-semibold text-text line-clamp-1">{video.title}</p>
+        <CardShell className="flex flex-col gap-3">
+          {focus.session ? (
+            <>
+              <div className="flex items-center gap-1.5">
+                <Timer size={14} className="text-primary" />
+                <h2 className="text-sm font-semibold text-text">{t('home.focusTitle')}</h2>
               </div>
-            </div>
-          ))}
-        </div>
-      </CardShell>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_.7fr] gap-4 mt-4">
-        <CardShell className="relative overflow-hidden bg-[#f8eee5]/75">
-          <div className="absolute -right-8 -bottom-12 text-[110px] opacity-15" aria-hidden="true">🌿</div>
-          <p className="text-[10px] uppercase tracking-[.18em] text-accent font-semibold mb-3">A thought to carry with you</p>
-          <p className="font-serif text-2xl text-text leading-tight max-w-sm">“A peaceful mind creates a beautiful life.”</p>
-          <p className="text-[11px] text-text/45 mt-4">Come back to this whenever you need a softer moment.</p>
-        </CardShell>
-        <CardShell className="bg-[#e8f0eb]/75">
-          <p className="text-sm font-semibold text-text">Your progress, not perfection</p>
-          <p className="text-xs text-text/50 mt-1">Every reflection is a small act of self-care.</p>
-          <div className="flex items-end gap-2 h-20 mt-5">
-            {weekData.map(({ distress, label }, index) => {
-              const height = distress == null ? 12 : Math.max(18, Math.min(100, distress * 9))
-              return <div key={`${label}-${index}`} className="flex-1 rounded-t-full bg-primary/20" style={{ height: `${height}%` }}><div className="h-2 rounded-full bg-primary/45" /></div>
-            })}
-          </div>
-          <p className="text-[10px] text-text/40 mt-3">A gentle view of your week</p>
+              <p className="text-sm text-text/80">
+                {focus.session.goalLabel && <span className="font-semibold text-text">{focus.session.goalLabel} · </span>}
+                {t('home.focusRunning', { min: focusMinutesLeft })}
+              </p>
+              <Link to="/future-you/session" className="mt-auto self-start inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-primary text-white text-xs font-semibold hover:opacity-90 transition-opacity">
+                {t('home.focusOpen')} <ArrowRight size={13} />
+              </Link>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-1.5">
+                <Compass size={14} className="text-primary" />
+                <h2 className="text-sm font-semibold text-text">{t('home.futureYouTitle')}</h2>
+              </div>
+              <p className="text-sm text-text/70 leading-relaxed">{t('home.futureYouBody')}</p>
+              <Link to="/future-you" className="mt-auto self-start inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/15 transition-colors">
+                {t('home.futureYouOpen')} <ArrowRight size={13} />
+              </Link>
+            </>
+          )}
         </CardShell>
       </div>
+
+      {/* ── One Insights line: the stats row ── */}
+      <CardShell className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+        <div className="flex items-center gap-1.5">
+          <BarChart2 size={14} className="text-primary" />
+          <h2 className="text-sm font-semibold text-text">{t('home.insightsTitle')}</h2>
+        </div>
+        <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <div className="flex items-center gap-2">
+            <Flame size={15} className="text-orange-400" aria-hidden="true" />
+            <dt className="text-[11px] text-text/50 order-2">{t('dashboard.streak')}</dt>
+            <dd className="font-semibold text-text order-1">{loading ? '—' : streak}</dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <BookOpen size={15} className="text-primary" aria-hidden="true" />
+            <dt className="text-[11px] text-text/50 order-2">{t('dashboard.totalEntries')}</dt>
+            <dd className="font-semibold text-text order-1">{loading ? '—' : entries.length}</dd>
+          </div>
+          <div className="flex items-center gap-2">
+            <Feather size={15} className="text-accent" aria-hidden="true" />
+            <dt className="text-[11px] text-text/50 order-2">Moments resolved</dt>
+            <dd className="font-semibold text-text order-1">{loading || !entries.length ? '—' : entries.filter(e => e.resolved).length}</dd>
+          </div>
+        </dl>
+        <Link to="/insights" className="self-start sm:self-center inline-flex items-center gap-1 min-h-[44px] text-xs font-semibold text-primary hover:opacity-80">
+          {t('home.insightsOpen')} <ArrowRight size={13} />
+        </Link>
+      </CardShell>
+
+      <p className="text-[11px] text-text/45 mt-4">
+        {t('home.movedNote')}{' '}
+        <Link to="/insights?view=month" className="underline text-primary">{t('home.movedCalendar')}</Link>
+        {' · '}
+        <Link to="/companion/tools" className="underline text-primary">{t('home.movedVideos')}</Link>
+      </p>
     </div>
   )
 }
