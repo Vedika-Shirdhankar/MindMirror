@@ -6,6 +6,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Scroll, Sparkles, ArrowRight } from 'lucide-react'
 import ReflectionStudio from '../memory/ReflectionStudio.jsx'
+import { WeeklyMoodSection } from '../home/DashboardParts.jsx'
+import SmartMoodCalendar from '../components/calendar/SmartMoodCalendar.jsx'
 
 const VIEWS = ['week', 'month', 'year']
 
@@ -64,6 +66,9 @@ export default function Insights() {
       </p>
 
       <div role="tabpanel" aria-label={t(`insights.${view}`)}>
+        {/* Moved from the old Dashboard: weekly mood chart (Week) and Smart Mood Calendar (Month). */}
+        {view === 'week' && <WeeklyMoodSection />}
+        {view === 'month' && <div className="mb-6"><SmartMoodCalendar /></div>}
         <ReflectionStudio key={view} period={view} insightsMode />
       </div>
 

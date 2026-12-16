@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Layers, Anchor, ArrowLeft, ArrowRight } from 'lucide-react'
 import ThoughtLadder from './ThoughtLadder.jsx'
 import AnchorSpace from './AnchorSpace.jsx'
+import { CalmShortcuts, MindfulnessVideos, ThoughtToCarryCard } from '../home/DashboardParts.jsx'
 
 const TOOLS = {
   'thought-ladder': { Page: ThoughtLadder, icon: Layers, title: 'nav.thoughtLadder', body: 'nav.thoughtLadderTagline' },
@@ -51,6 +52,14 @@ export default function CompanionTools() {
           </li>
         ))}
       </ul>
+
+      {/* Moved from the old Dashboard: quick resets, a thought to carry, mindfulness videos. */}
+      <section className="sanctuary-dashboard mt-10" aria-labelledby="quick-resets">
+        <h2 id="quick-resets" className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--color-text-muted)' }}>{t('companionTabs.quickResets')}</h2>
+        <CalmShortcuts />
+        <div className="mt-4"><ThoughtToCarryCard /></div>
+        <MindfulnessVideos />
+      </section>
     </div>
   )
 }
