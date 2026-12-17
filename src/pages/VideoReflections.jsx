@@ -4,6 +4,19 @@ import { Video, Upload, Trash2, Play, Square, Circle, RotateCcw, Camera, Loader,
 import * as api from '../lib/api.js'
 import { format } from 'date-fns'
 
+// Older versions saved this text as a finished analysis when the AI failed.
+const AI_UNAVAILABLE_PLACEHOLDER = '[AI analysis temporarily unavailable'
+
+// One status for the page: 'processing' (waiting or analysing), 'failed', or 'completed'.
+// A video that still holds the old placeholder text counts as failed, so it can be retried.
+function videoStatus(r) {
+  const status = r?.processingStatus
+  if (status === 'pending' || status === 'processing') return 'processing'
+  if (status === 'failed') return 'failed'
+  if (typeof r?.transcript === 'string' && r.transcript.startsWith(AI_UNAVAILABLE_PLACEHOLDER)) return 'failed'
+  return 'completed'
+}
+
 export default function VideoReflections() {
   const { t } = useTranslation()
   const [reflections, setReflections] = useState([])
@@ -32,25 +45,26 @@ export default function VideoReflections() {
   const [transcriptDraft, setTranscriptDraft] = useState('')
   const [savingTranscript, setSavingTranscript] = useState(false)
 
-  // Auto-polling for processing videos
+  // Auto-polling: while any video is waiting for or going through AI analysis,
+  // refresh the list every 5 seconds (and the open video, if its status changed).
+  const anyBusy = reflections.some(r => videoStatus(r) === 'processing')
   useEffect(() => {
-    let interval;
-    if (playingVideo?.processingStatus === 'processing') {
-      interval = setInterval(async () => {
-        try {
-          const data = await api.getVideoReflections();
-          setReflections(data);
-          const updated = data.find(r => r._id === playingVideo._id);
-          if (updated && updated.processingStatus !== 'processing') {
-            setPlayingVideo(updated);
-          }
-        } catch (err) {
-          console.error('Polling failed', err);
-        }
-      }, 5000);
-    }
-    return () => clearInterval(interval);
-  }, [playingVideo]);
+    if (!anyBusy) return undefined
+    const interval = setInterval(async () => {
+      try {
+        const data = await api.getVideoReflections()
+        setReflections(data)
+        setPlayingVideo(current => {
+          if (!current) return current
+          const updated = data.find(r => r._id === current._id)
+          return updated && videoStatus(updated) !== videoStatus(current) ? updated : current
+        })
+      } catch (err) {
+        console.error('Polling failed', err)
+      }
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [anyBusy])
 
   useEffect(() => {
     loadReflections()
@@ -535,12 +549,12 @@ export default function VideoReflections() {
                 <video src={api.getVideoUrl(r.videoUrl)} className="w-full h-full object-cover" preload="metadata" />
                 
                 <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  {r.processingStatus === 'processing' ? (
+                  {videoStatus(r) === 'processing' ? (
                      <div className="flex flex-col items-center gap-2">
                        <Loader size={24} className="animate-spin text-[#7F77DD]" />
                        <span className="text-xs font-semibold text-white">Analyzing...</span>
                      </div>
-                  ) : r.processingStatus === 'failed' ? (
+                  ) : videoStatus(r) === 'failed' ? (
                      <div className="w-12 h-12 rounded-full bg-red-500/80 flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
                        <AlertCircle size={18} fill="white" color="white" />
                      </div>
@@ -552,17 +566,17 @@ export default function VideoReflections() {
                 </div>
                 
                 <div className="absolute bottom-3 right-3 flex gap-2">
-                  {r.processingStatus === 'failed' && (
+                  {videoStatus(r) === 'failed' && (
                     <div className="bg-red-500/80 backdrop-blur-sm text-[10px] px-2.5 py-1 rounded-md text-white flex items-center gap-1 font-semibold uppercase tracking-wider">
                       <AlertCircle size={10} /> AI Failed
                     </div>
                   )}
-                  {r.processingStatus === 'processing' && (
+                  {videoStatus(r) === 'processing' && (
                     <div className="bg-orange-500/80 backdrop-blur-sm text-[10px] px-2.5 py-1 rounded-md text-white flex items-center gap-1 font-semibold uppercase tracking-wider">
                       <RefreshCw size={10} className="animate-spin" /> Processing
                     </div>
                   )}
-                  {(!r.processingStatus || r.processingStatus === 'completed') && (
+                  {videoStatus(r) === 'completed' && (
                     <div className="bg-black/60 backdrop-blur-sm text-[10px] px-2.5 py-1 rounded-md text-white/70 flex items-center gap-1 font-semibold uppercase tracking-wider">
                       <Film size={10} /> Video
                     </div>
@@ -584,7 +598,7 @@ export default function VideoReflections() {
                 </div>
 
                 <div className="flex justify-between items-center pt-3 border-t border-white/5 mt-auto">
-                  {r.processingStatus === 'failed' ? (
+                  {videoStatus(r) === 'failed' ? (
                     <button
                       onClick={() => handleRetry(r._id)}
                       className="text-xs font-semibold flex items-center gap-1.5 text-white bg-white/10 hover:bg-white/20 transition-colors px-3 py-1.5 rounded-lg"
@@ -650,7 +664,7 @@ export default function VideoReflections() {
             )}
 
             {/* Premium Processing State */}
-            {playingVideo.processingStatus === 'processing' && (
+            {videoStatus(playingVideo) === 'processing' && (
               <div className="flex flex-col items-center justify-center py-12 px-4 text-center mt-2 border border-white/5 bg-white/[0.02] rounded-2xl">
                 <div className="relative mb-6">
                   <div className="absolute inset-0 bg-[#7F77DD]/20 rounded-full blur-xl animate-pulse" />
@@ -671,9 +685,13 @@ export default function VideoReflections() {
             )}
 
             {/* AI Insights and Transcript */}
-            {playingVideo.processingStatus === 'completed' && (
+            {videoStatus(playingVideo) === 'completed' && (
               <div className="space-y-4 mt-2">
-                
+                <p className="text-[10px] uppercase font-bold tracking-wider text-white/40 flex items-center gap-1.5">
+                  <Sparkles size={11} className="text-[#AFA9EC]" />
+                  {t('home.aiWritten')} · may contain mistakes
+                </p>
+
                 {/* AI Summary and Insight */}
                 <div className="bg-[#7F77DD]/10 border border-[#7F77DD]/20 rounded-xl p-4">
                   <div className="flex items-start gap-3">
@@ -814,7 +832,7 @@ export default function VideoReflections() {
               </div>
             )}
             
-            {playingVideo.processingStatus === 'failed' && (
+            {videoStatus(playingVideo) === 'failed' && (
               <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex flex-col items-center justify-center py-6 text-center mt-2">
                 <AlertCircle size={24} className="text-red-400 mb-2" />
                 <p className="text-sm font-semibold text-red-200">AI Analysis Failed</p>

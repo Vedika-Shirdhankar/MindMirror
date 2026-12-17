@@ -7,7 +7,7 @@ const { generateEmbedding } = require('../utils/embeddings');
 const { findSimilarVideos } = require('../utils/vectorSearch');
 const { deleteFile, resolveUploadPath, uploadToCloudinary, deleteFromCloudinary, downloadFromCloudinary } = require('../services/storageService');
 const { enqueueVideoAnalysis, getJobStatus } = require('../services/jobQueue');
-const { processVideoJob } = require('../services/videoWorker');
+const { processVideoJob, hasPlaceholderAnalysis } = require('../services/videoWorker');
 const { addClient } = require('../services/sseService');
 const logger = require('../utils/logger');
 const fs = require('fs');
@@ -145,7 +145,17 @@ async function retryAnalysis(req, res, next) {
     if (!reflection) {
       return res.status(404).json({ success: false, error: 'Video reflection not found.' });
     }
-    if (['processing', 'completed'].includes(reflection.processingStatus)) {
+    // Retry is allowed for failed or pending videos, for videos that hold the old
+    // "AI analysis temporarily unavailable" placeholder, and for videos stuck in
+    // 'processing' for over 15 minutes (for example after a server restart).
+    const STUCK_AFTER_MS = 15 * 60 * 1000;
+    const updatedAt = reflection.updatedAt ? new Date(reflection.updatedAt).getTime() : 0;
+    const stuckProcessing = reflection.processingStatus === 'processing'
+      && Date.now() - updatedAt > STUCK_AFTER_MS;
+    const retryable = !['processing', 'completed'].includes(reflection.processingStatus)
+      || hasPlaceholderAnalysis(reflection)
+      || stuckProcessing;
+    if (!retryable) {
       return res.status(400).json({ success: false, error: 'Cannot retry a video already processed or processing.' });
     }
 

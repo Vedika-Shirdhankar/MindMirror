@@ -13,9 +13,19 @@ const { geminiCircuitBreaker } = require('../utils/circuitBreaker');
 const { pushProgress, pushComplete, pushError } = require('./sseService');
 const logger = require('../utils/logger');
 
+// Older versions saved this text as a "completed" analysis when Gemini failed.
+// Videos that still hold it are treated as failed, so they can be retried.
+const AI_UNAVAILABLE_PLACEHOLDER = '[AI analysis temporarily unavailable';
+
+function hasPlaceholderAnalysis(reflection) {
+  return typeof reflection?.transcript === 'string'
+    && reflection.transcript.startsWith(AI_UNAVAILABLE_PLACEHOLDER);
+}
+
 async function processVideoJob(job) {
   const { reflectionId, userId, userLanguage = 'en', filePath, mimeType, title, note } = job.data;
   const jobId = job.id || null;
+  let succeeded = false;
 
   logger.info({ message: 'Video job started', jobId, reflectionId });
 
@@ -25,36 +35,11 @@ async function processVideoJob(job) {
     if (jobId) pushProgress(jobId, { stage: 'processing', message: 'Analyzing your video with AI...' });
     if (typeof job.updateProgress === 'function') await job.updateProgress(10);
 
-    // Stage 2: AI Analysis (via Circuit Breaker with retry + exponential backoff)
+    // Stage 2: AI Analysis (via Circuit Breaker with retry + exponential backoff).
+    // No placeholder fallback: if Gemini fails, the error reaches the catch below and the
+    // video is marked 'failed', so the user sees "Retry AI Analysis".
     const analysis = await geminiCircuitBreaker.call(
-      () => analyzeVideoReflection(filePath, mimeType, userLanguage),
-      () => {
-        logger.warn({ message: 'Gemini unavailable, using fallback analysis', reflectionId });
-        return {
-          transcript: '[AI analysis temporarily unavailable. Please retry later.]',
-          summary: 'Reflection saved. AI insights could not be generated at this time.',
-          themes: [],
-          triggers: [],
-          sentiment: 'neutral',
-          mood_score: 5,
-          actionsMentioned: [],
-          aiGeneratedInsights: 'Your video is safely stored. AI analysis can be retried anytime.',
-          dominant_emotion: '',
-          secondary_emotions: [],
-          emotional_patterns: [],
-          recurring_thoughts: [],
-          cognitive_distortions: [],
-          gratitude_points: [],
-          coping_suggestions: [],
-          positive_affirmations: [],
-          actionable_next_steps: [],
-          anxiety_indicators: [],
-          burnout_indicators: [],
-          stress_level: '',
-          risk_level: 'none',
-          needs_support: false,
-        };
-      }
+      () => analyzeVideoReflection(filePath, mimeType, userLanguage)
     );
 
     if (jobId) pushProgress(jobId, { stage: 'transcribed', message: 'Transcript generated. Building insights...' });
@@ -108,6 +93,7 @@ async function processVideoJob(job) {
     if (jobId) pushComplete(jobId, { reflectionId, message: 'Video analysis complete!' });
     logger.info({ message: 'Video job completed', jobId, reflectionId });
 
+    succeeded = true;
     return { reflectionId, status: 'completed' };
   } catch (err) {
     logger.error({ message: 'Video job failed', jobId, reflectionId, error: err.message, stack: err.stack });
@@ -115,11 +101,16 @@ async function processVideoJob(job) {
     if (jobId) pushError(jobId, `Analysis failed: ${err.message}`);
     throw err; // Re-throw so BullMQ can mark job as failed and retry
   } finally {
-    if (job.data?.isCloudinary) {
+    // The local copy of a Cloudinary video is temporary. Keep it while BullMQ still has
+    // attempts left, otherwise the next attempt has no file to analyse.
+    const maxAttempts = job.opts?.attempts || 1;
+    const attemptsUsed = (job.attemptsMade || 0) + 1;
+    const finalAttempt = succeeded || attemptsUsed >= maxAttempts;
+    if (job.data?.isCloudinary && finalAttempt) {
       const { deleteFile } = require('./storageService');
       deleteFile(job.data.filePath);
     }
   }
 }
 
-module.exports = { processVideoJob };
+module.exports = { processVideoJob, hasPlaceholderAnalysis, AI_UNAVAILABLE_PLACEHOLDER };
