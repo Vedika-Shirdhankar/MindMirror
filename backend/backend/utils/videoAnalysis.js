@@ -13,6 +13,30 @@ const VALID_RISK_LEVELS = ['none', 'low', 'moderate', 'high'];
 
 const { executeWithFallback } = require('./geminiHelper');
 
+// Gemini answers 503 "This model is currently experiencing high demand" (or sometimes 500)
+// when it is overloaded. That usually passes within seconds, so wait and try the same model
+// again before moving on. 429 (quota) is not retried here: key rotation in geminiHelper
+// handles it, and waiting a few seconds does not help a used-up daily quota.
+const BUSY_RETRY_DELAYS_MS = [3000, 8000];
+
+function isBusyError(err) {
+  const status = err?.status ?? err?.response?.status;
+  if (status === 503 || status === 500) return true;
+  return /\[(503|500)[^\]]*\]|high demand|overloaded/i.test(String(err?.message || ''));
+}
+
+async function generateWithBusyRetry(model, parts, modelName, delays = BUSY_RETRY_DELAYS_MS) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await model.generateContent(parts);
+    } catch (err) {
+      if (!isBusyError(err) || attempt >= delays.length) throw err;
+      console.warn(`[videoAnalysis] ${modelName} is busy; retrying in ${delays[attempt] / 1000}s (attempt ${attempt + 2} of ${delays.length + 1})`);
+      await new Promise((r) => setTimeout(r, delays[attempt]));
+    }
+  }
+}
+
 async function analyzeVideoReflection(filePath, mimeType = 'video/webm', language = 'en') {
   console.log(`[videoAnalysis] Starting analyzeVideoReflection for ${filePath} (${mimeType}) in ${language}`);
 
@@ -159,7 +183,8 @@ IMPORTANT:
         try {
           console.log(`[videoAnalysis] Trying generation with model: ${modelName}`);
           const model = genAI.getGenerativeModel({ model: modelName });
-          result = await model.generateContent([
+          // The uploaded video stays on Google during these retries; it is not uploaded again.
+          result = await generateWithBusyRetry(model, [
             {
               fileData: {
                 fileUri: uploadResult.file.uri,
@@ -167,7 +192,7 @@ IMPORTANT:
               }
             },
             { text: systemPrompt }
-          ]);
+          ], modelName);
           console.log(`[videoAnalysis] Content generated successfully with ${modelName}`);
           break;
         } catch (err) {
@@ -259,4 +284,4 @@ function sanitizeStringArray(arr, maxCount, maxLen) {
     .map(s => s.trim().slice(0, maxLen));
 }
 
-module.exports = { analyzeVideoReflection };
+module.exports = { analyzeVideoReflection, isBusyError, generateWithBusyRetry };
