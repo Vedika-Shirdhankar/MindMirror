@@ -9,6 +9,7 @@ const { generateEmbedding } = require('../utils/embeddings');
 const { findSimilarEntries, findSimilarVideos } = require('../utils/vectorSearch');
 const { decrypt } = require('../utils/encryption');
 const VideoReflection = require('../models/VideoReflection');
+const { decryptVideoFields } = require('../utils/videoCrypto');
 const { extractAndSaveActions } = require('../utils/actionExtractor');
 const { retrievePastSelfRecommendation } = require('../utils/pastSelfRetrieval');
 
@@ -448,7 +449,8 @@ async function sendMessage(req, res, next) {
         .sort({ createdAt: -1 })
         .limit(10)
         .select('title note createdAt')
-        .lean(),
+        .lean()
+        .then((vs) => vs.map(decryptVideoFields)),
 
       // Personal action memory — what has/hasn't worked before
       ActionMemory.find({ user: req.userId })
@@ -605,7 +607,7 @@ async function streamMessage(req, res, next) {
             .then(results => results.filter(r => r.score > 0.4).map(r => r.video))
             .catch(() => [])
         : [],
-      VideoReflection.find({ user: req.userId }).sort({ createdAt: -1 }).limit(10).select('title note createdAt').lean(),
+      VideoReflection.find({ user: req.userId }).sort({ createdAt: -1 }).limit(10).select('title note createdAt').lean().then((vs) => vs.map(decryptVideoFields)),
       ActionMemory.find({ user: req.userId }).sort({ createdAt: -1 }).limit(30).lean(),
       retrievePastSelfRecommendation(content.trim(), req.userId)
     ]);

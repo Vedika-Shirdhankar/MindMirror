@@ -2,6 +2,7 @@
 const User = require('../models/User');
 const JournalEntry = require('../models/JournalEntry');
 const VideoReflection = require('../models/VideoReflection');
+const { decryptVideoFields } = require('../utils/videoCrypto');
 const FutureLetter = require('../models/FutureLetter');
 const Chat = require('../models/Chat');
 const ActionMemory = require('../models/ActionMemory');
@@ -20,7 +21,7 @@ async function getLifeReport(req, res, next) {
     // Gather all data sources in parallel
     const [entries, videos, futureLetters, chatObj, actionMemories] = await Promise.all([
       JournalEntry.find({ user: req.userId }).sort({ date: 1 }).then((docs) => docs.map((d) => d.toObject({ getters: true }))),
-      VideoReflection.find({ user: req.userId }).sort({ createdAt: 1 }).lean(),
+      VideoReflection.find({ user: req.userId }).sort({ createdAt: 1 }).lean().then((vs) => vs.map(decryptVideoFields)),
       FutureLetter.find({ user: req.userId }).sort({ date: 1 }).lean(),
       Chat.findOne({ user: req.userId }).lean(),
       ActionMemory.find({ user: req.userId }).sort({ createdAt: 1 }).lean(),

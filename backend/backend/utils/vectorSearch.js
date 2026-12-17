@@ -123,6 +123,8 @@ async function cosineSimilarityFallback(JournalEntry, { embedding, userId, exclu
 /**
  * Finds top-K semantically similar video reflections for a user based on an embedding.
  */
+const { decryptVideoFields } = require('./videoCrypto');
+
 async function findSimilarVideos(VideoReflection, { embedding, userId, limit = 3 }) {
   try {
     const candidates = await VideoReflection.find({
@@ -139,7 +141,7 @@ async function findSimilarVideos(VideoReflection, { embedding, userId, limit = 3
 
     return scored.map(({ video, score }) => {
       const { embedding: _omit, ...rest } = video;
-      return { video: rest, score };
+      return { video: decryptVideoFields(rest), score };
     });
   } catch (err) {
     console.warn('⚠️ Cosine similarity search for videos failed:', err.message);
@@ -147,7 +149,7 @@ async function findSimilarVideos(VideoReflection, { embedding, userId, limit = 3
       .sort({ createdAt: -1 })
       .limit(limit)
       .lean();
-    return recent.map(v => ({ video: v, score: 0 }));
+    return recent.map(v => ({ video: decryptVideoFields(v), score: 0 }));
   }
 }
 

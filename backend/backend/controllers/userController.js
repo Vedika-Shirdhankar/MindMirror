@@ -2,6 +2,7 @@
 const User = require('../models/User');
 const JournalEntry = require('../models/JournalEntry');
 const VideoReflection = require('../models/VideoReflection');
+const { decryptVideoFields } = require('../utils/videoCrypto');
 const Chat = require('../models/Chat');
 const FutureLetter = require('../models/FutureLetter');
 const ActionMemory = require('../models/ActionMemory');
@@ -60,7 +61,7 @@ async function exportUserData(req, res, next) {
 
     const [journals, videos, chats, letters, actions, anchors] = await Promise.all([
       JournalEntry.find({ user: req.userId }).lean(),
-      VideoReflection.find({ user: req.userId }).lean(),
+      VideoReflection.find({ user: req.userId }).lean().then((vs) => vs.map(decryptVideoFields)),
       Chat.find({ user: req.userId }).lean(),
       FutureLetter.find({ user: req.userId }).lean(),
       ActionMemory.find({ user: req.userId }).lean(),
